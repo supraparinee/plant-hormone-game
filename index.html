@@ -261,6 +261,20 @@ button{font:inherit;cursor:pointer;color:inherit}
 .vz th{background:#eef1e9;font-weight:600;font-size:14px;text-align:left;padding:6px 8px;border-bottom:2px solid var(--ink);vertical-align:bottom}
 .vz td{padding:6px 8px;border-bottom:1px solid var(--line)}
 .vz .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vz th.n{white-space:normal}
+@media(max-width:600px){.vz th,.vz td{padding:6px 5px}.vz th{font-size:13px}}
+/* โหมดการ์ด: แถวละการ์ด ช่องแรกเป็นหัวการ์ด ช่องอื่นแสดง "หัวคอลัมน์ : ค่า" */
+.scroll.stack{overflow:visible}
+.stack table,.stack tbody,.stack tr,.stack td{display:block;width:auto}
+.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stack tr{border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:8px;padding:2px 10px}
+.stack tr:first-child{margin-top:0}
+.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);text-align:right}
+.stack td::before{content:attr(data-h);flex:1 1 auto;color:var(--mut);font-size:13px;font-weight:600;text-align:left}
+.stack td.n{white-space:normal}
+.stack td:first-child{display:block;text-align:left;font-weight:700;border-bottom:1px solid var(--line)}
+.stack td:first-child::before{content:attr(data-h) " ";display:inline;font-size:12.5px}
+.stack td:last-child{border-bottom:0}
 .vn{font-size:13.5px;color:var(--mut);margin:6px 0 0}
 .vz svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
 .vz svg text{font-family:Sarabun,sans-serif}
@@ -455,8 +469,66 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:2px s
 .frag.torn{background:#fde8ea;color:#9b1c2c}
 </style>
 <div id="ov" hidden role="dialog" aria-modal="true"></div>
+<button class="dosfab" id="dosfab" type="button" hidden aria-label="เปิดแฟ้มผู้ต้องสงสัยทั้ง 5"><span class="fcs" id="fcs"></span><span>แฟ้ม<span class="fl"> 5 ฮอร์โมน</span></span></button>
 <footer class="credit">พัฒนาโดย นางสาวสุประภารินี โลหิตหาญ</footer>
-<style>.credit{text-align:center;font-size:14px;color:rgba(255,255,255,.72);padding:28px 16px 22px;margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}</style>
+<style>
+.credit{text-align:center;font-size:14px;color:rgba(255,255,255,.72);padding:28px 16px 76px;margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+/* หน้าเปิดแฟ้มคดี */
+.clock.bwait b{color:#6f8a7c}
+.bskip{margin:0;align-self:flex-start;background:#fff4c2;border:2px solid var(--ink);border-radius:6px;padding:4px 12px;font-family:Mitr,sans-serif;font-weight:500;font-size:15px}
+.bstart{padding:20px 20px 18px;text-align:center}
+.bstart .env{display:block;width:150px;height:auto;margin:0 auto 6px;border:0;background:none;box-shadow:none;padding:0;border-radius:0}
+.bstart h3{font-size:20px}
+.bstart p{margin:.5em 0 0;color:var(--mut);font-size:15.5px}
+.bstart .bfact{display:inline-block;margin:12px 0 2px;background:#eef5e6;border:1px solid #d3e3c4;border-radius:999px;padding:3px 14px;color:#1f6b3a;font-weight:600;font-size:14.5px}
+.bstart .btn{display:block;width:100%;margin-top:12px}
+.bstart .btn.big{font-size:19px;min-height:54px}
+.bstart .bsk{margin-top:8px}
+.bstart .bnote{font-size:13.5px}
+/* ปุ่มลอยแฟ้ม 5 ฮอร์โมน */
+.dosfab{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;border-radius:999px;background:var(--hi);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:Mitr,sans-serif;font-weight:500;font-size:15px}
+.dosfab[hidden],body.lock .dosfab{display:none}
+.dosfab .fcs{display:flex}
+.dosfab .fcs svg{width:30px;height:30px;background:#fff;border:2px solid var(--ink);border-radius:50%;margin-left:-11px}
+.dosfab .fcs svg:first-child{margin-left:0}
+@media(max-width:600px){.dosfab{right:10px;bottom:10px;padding:5px 12px 5px 6px;font-size:14px;gap:6px}.dosfab .fcs svg{width:24px;height:24px;margin-left:-13px;border-width:1.5px}.dosfab .fl{display:none}}
+/* แถบสลับแฟ้ม และหน้าเทียบทั้ง 5 */
+.dtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:-8px -10px 14px;padding:8px 10px 10px;border-bottom:1px solid var(--line);position:sticky;top:calc(-1 * max(16px,4vh));z-index:2;background:var(--paper);border-radius:8px 8px 0 0}
+.dt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border:2px solid transparent;border-radius:8px;background:#fff;min-height:48px;font-size:12px;line-height:1.2;color:var(--ink)}
+.dt svg{width:40px;height:40px}
+.dt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt.on{border-color:var(--c,var(--ink));background:color-mix(in srgb,var(--c,#ffd23f) 18%,#fff);font-weight:700}
+.dtall{justify-content:center;font-family:Mitr,sans-serif;font-size:13px;--c:#1c2320}
+.dtall b{font-weight:500}
+.dtall.on{background:#ffd23f}
+.dcmp{font-size:24px;margin-bottom:10px}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cr{display:flex;gap:10px;align-items:flex-start;background:#fff;border-left:5px solid var(--c);border-radius:6px;padding:8px 10px}
+.cr svg{width:46px;height:46px;flex:none}
+.cr b{font-family:Mitr,sans-serif;font-weight:500;font-size:17px}
+.cr small{color:var(--mut)}
+.cr p{margin:.15em 0 0;font-size:14.5px;line-height:1.45}
+.cr p span{display:inline-block;min-width:76px;font-weight:700;color:var(--mut);font-size:13px}
+/* ภารกิจพิเศษ: หลักฐานคู่กับช่องตอบรายเหตุการณ์ */
+.mcases{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.mcase{border:2px solid var(--line);border-radius:10px;padding:12px 14px 14px;background:#fbfaf4}
+.mcase.bad{border-color:var(--red);background:#fff6f6}
+.mcase .mno{margin:0;display:inline-block;background:var(--ink);color:#fff;font-family:Mitr,sans-serif;font-size:13px;padding:1px 10px;border-radius:999px}
+.mcase h4{font-size:18px;margin:6px 0 0;line-height:1.4}
+.mcase .ev{margin-top:10px}
+.mpick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:12px;padding:10px 12px;background:#fff4c2;border:2px solid var(--ink);border-radius:8px}
+.mpick span{font-family:Mitr,sans-serif;font-weight:500;font-size:15px}
+.mpick select{width:100%;min-height:44px}
+.mcase.bad .mpick{border-color:var(--red)}
+.dsum{padding:12px 16px}
+.dsum .dstep{margin:0 0 6px}
+.dmatch{border-top:1px solid var(--line)}
+.dmatch summary{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 0;cursor:pointer;font-size:15px}
+.dmatch summary b{color:#1f6b3a;font-family:Mitr,sans-serif;font-weight:500}
+.dmatch[open] summary{color:var(--mut)}
+@media(max-width:600px){.spstep{padding:16px 10px}.mcase{padding:10px 6px 12px}.mcase .mno,.mcase h4{margin-left:4px}.mcase .ev{border-left-width:1px}.mcase .evh{padding-inline:8px}.mcase .evb{padding:0 4px 6px}.mcase .vz{margin:8px 0;padding:8px 6px}.mpick{grid-template-columns:1fr;margin-inline:2px}}
+@media(max-width:520px){.dt span{display:none}.dt svg{width:34px;height:34px}.dtall{font-size:11.5px}.cr p span{display:block;min-width:0}}
+</style>
 
 <script>
 {
@@ -599,7 +671,17 @@ ${ART.card(150,190,'ก่อนตัดยอด',96)}${ART.card(300,190,'ห�
 
 const NUM=/^[−+-]?[\d.,]+$|^–$/;
 const tbl=(cap,head,rows,note)=>{const nc=head.map((_,j)=>rows.every(r=>NUM.test(String(r[j]))));
- return `<figure class="vz"><figcaption><b>${cap}</b></figcaption><div class="scroll"><table><thead><tr>${head.map((h,j)=>`<th${nc[j]?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,j)=>`<td${nc[j]?' class="n"':''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note?`<p class="vn">${note}</p>`:''}</figure>`};
+ const dh=head.map(h=>String(h).replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;').trim());
+ return `<figure class="vz"><figcaption><b>${cap}</b></figcaption><div class="scroll"><table><thead><tr>${head.map((h,j)=>`<th${nc[j]?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,j)=>`<td${nc[j]?' class="n"':''} data-h="${dh[j]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${note?`<p class="vn">${note}</p>`:''}</figure>`};
+/* ตารางที่กว้างเกินจอ (มักเป็นจอมือถือ) เปลี่ยนเป็นการ์ดทีละแถว ไม่ต้องปัดซ้ายขวา · ตรวจใหม่ทุกครั้งที่มีเนื้อหาใหม่ขึ้นจอหรือหมุนจอ */
+const fitT=()=>document.querySelectorAll('.vz .scroll').forEach(s=>{if(!s.clientWidth)return;s.classList.remove('stack');
+  /* หัวตารางสูงเกิน 4 บรรทัด หรือ (ตาราง 3 คอลัมน์ขึ้นไป) ข้อมูลช่องใดถูกหักเกิน 2 บรรทัด ถือว่าอ่านยาก ให้เป็นการ์ด */
+  const th0=s.querySelector('th'),td0=s.querySelector('td'),hl=th0?parseFloat(getComputedStyle(th0).lineHeight)||20:20,dl=td0?parseFloat(getComputedStyle(td0).lineHeight)||22:22,cols=th0?th0.parentNode.children.length:0;
+  const tall=[...s.querySelectorAll('th')].some(th=>th.clientHeight>hl*4+14)||(cols>=3&&[...s.querySelectorAll('td')].some(td=>td.clientHeight>dl*2+14));
+  if(s.scrollWidth>s.clientWidth+1||tall)s.classList.add('stack')});
+let fitQ=0;const fitLater=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitT()})};
+new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))fitLater()}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',fitLater);document.addEventListener('toggle',fitLater,true);
 const bars=(cap,unit,items,note)=>{const m=Math.max(1,...items.map(i=>i.v));
  return `<figure class="vz"><figcaption><b>${cap}</b></figcaption><div class="bars">${items.map(i=>`<div class="br"><span class="bl">${i.l}</span><span class="bt"><i style="width:${(i.v/m*100).toFixed(1)}%;background:${i.c||'#2b6cb0'}"></i></span><span class="bv">${i.v} ${unit}</span></div>`).join('')}</div>${note?`<p class="vn">${note}</p>`:''}</figure>`};
 const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
@@ -1021,6 +1103,11 @@ const hsh=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imu
 const perm=(n,key,seed)=>{let s=hsh(String(seed!=null?seed:(S&&S.seed||1))+key)%2147483646+1;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const el=c=>(c.acc+(c.at?Date.now()-c.at:0))/1000;
+/* คิวคดี: S.q = เลขคดีที่ยังไม่ปิด เรียงตามลำดับที่จะเล่น (คดีที่ข้ามย้ายไปท้ายคิว) · c.go = กดเริ่มสืบสวนแล้ว เวลาเริ่มเดิน
+   เซฟเก่าที่ไม่มีสองค่านี้: คดีที่เวลาเดินแล้วหรือเริ่มตรวจหลักฐานแล้ว นับว่าเริ่มสืบสวนแล้ว */
+const prep=()=>{if(!S||S.phase==='intro')return;S.cs.forEach(c=>{if(c.go===undefined)c.go=!!(c.at||c.acc||c.st!=='inv'||c.ex.length)});
+  if(!Array.isArray(S.q)){S.q=CASES.map((_,i)=>i).filter(i=>S.cs[i].st!=='closed');const j=S.q.indexOf(S.idx);if(j>0){S.q.splice(j,1);S.q.unshift(S.idx)}}};
+const nClosed=()=>CASES.filter((_,i)=>S.cs[i].st==='closed').length;
 const tpts=(k,t)=>{const C=CASES[k],over=Math.floor(t)-C.G;return over<=0?C.P:Math.max(0,C.P-Math.ceil(over/60))};
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const pic=(h,cls)=>`<svg viewBox="0 0 100 100" ${cls?`class="${cls}"`:''} aria-hidden="true"><use href="#s-${h}"/></svg>`;
@@ -1030,23 +1117,46 @@ const rank=t=>{const p=t/maxP()*100;return p>=90?'นักสืบระดั
 $('#lineup').innerHTML=ORDER.map(h=>`<button class="lu" type="button" data-dos="${h}" aria-label="เปิดแฟ้ม ${H[h].name}">${pic(h)}<b>${H[h].name}<small>${H[h].nick}</small></b></button>`).join('');
 
 function render(){
-  buildCases();
+  buildCases();prep();
   const intro=S.phase==='intro';
   $('#intro').hidden=!intro;$('#play').hidden=intro;
+  $('#dosfab').hidden=!['case','pick','sp'].includes(S.phase);
   if(S.phase==='case')renderCase();else if(S.phase==='pick')renderPick();else if(S.phase==='sp')renderSp();else if(S.phase==='final')renderFinal();
+}
+
+const hudHTML=(k,wait)=>{const C=CASES[k];return `<div class="hud"><div class="wrap hudin">
+    <div class="hcase"><span class="cnum">คดีที่ ${k+1} · ปิดแล้ว ${nClosed()} จาก ${CASES.length}<button class="quit" data-quit>ออกจากภารกิจ</button></span><b class="disp">${C.title}</b></div>
+    <div class="hstat"><div class="clock ${wait?'bwait':''}" id="clock"><span>เวลา</span><b id="tm">0:00</b></div>
+    <div class="meter"><span class="ml">คะแนนคดีนี้ <b id="pt">${C.P}</b> / ${C.P}</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div>
+  </div></div>`};
+const storyHTML=C=>`<figure class="scene paper">${C.scene}<figcaption>${C.place}</figcaption></figure>
+      <article class="paper sheet"><h2>${C.title}</h2><div class="mission"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" fill="#d62839" stroke="#1c2320" stroke-width="2"/><circle cx="21" cy="21" r="12.5" fill="#fff"/><circle cx="21" cy="21" r="6" fill="#d62839"/></svg><div><span class="mt">ภารกิจของนักสืบ</span><span class="mm">${C.mission}</span></div></div><p>${C.story}</p><div class="lead"><b>ผู้เกี่ยวข้องชี้ตัว</b><p>${C.lead}</p></div></article>`;
+const ENV=`<svg class="env" viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="bvEn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf95"/><stop offset="1" stop-color="#cfa863"/></linearGradient><radialGradient id="bvWx" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#a81d2a"/></radialGradient></defs><ellipse cx="80" cy="104" rx="66" ry="4" fill="#000" opacity=".12"/><rect x="12" y="14" width="136" height="86" rx="5" fill="url(#bvEn)" stroke="#9c7a3c" stroke-width="2"/><path d="M12 19l68 46 68-46" fill="none" stroke="#9c7a3c" stroke-width="2"/><path d="M14 16l66 44 66-44z" fill="#f1dcaa" stroke="#9c7a3c" stroke-width="2" stroke-linejoin="round"/><g transform="rotate(-6 55 81)"><rect x="24" y="72" width="62" height="18" rx="3" fill="none" stroke="#d62839" stroke-width="2"/><text x="55" y="86" font-size="12" font-weight="700" fill="#d62839" text-anchor="middle" font-family="Mitr,sans-serif">หลักฐาน</text></g><circle cx="80" cy="60" r="13" fill="url(#bvWx)" stroke="#7d1420" stroke-width="1.5"/><path d="M74 60h12M80 54v12" stroke="#7d1420" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>`;
+
+/* หน้าเปิดแฟ้มคดี: เห็นแค่สถานการณ์ หลักฐานยังปิดผนึก เวลายังไม่เดิน */
+function renderBrief(k){
+  const C=CASES[k],c=S.cs[k],more=S.q.some(x=>x!==k);
+  $('#play').innerHTML=`${hudHTML(k,1)}
+  <div class="wrap grid">
+    <main class="col">${c.sk?'<p class="bskip">คดีที่ข้ามไว้ · กลับมาให้ทำต่อ</p>':''}${storyHTML(C)}</main>
+    <aside class="col side"><section class="paper bstart">${ENV}
+      <h3>หลักฐาน ${C.ev.length} ชิ้น ปิดผนึกอยู่ในซอง</h3>
+      <p>ซองจะเปิดและเวลาจะเริ่มเดินทันทีที่กด “เริ่มสืบสวน” อ่านเรื่องราวให้เข้าใจก่อนได้ เวลายังไม่นับ</p>
+      <p class="bfact">ปิดคดีภายใน ${Math.round(C.G/60)} นาที ได้คะแนนเต็ม ${C.P}</p>
+      <button class="btn big" id="bgo">เริ่มสืบสวน</button>
+      ${more?`<button class="btn sec bsk" id="bskip">ข้ามไปคดีถัดไป</button><p class="bnote">คดีที่ข้ามจะกลับมาให้ทำหลังทำคดีอื่นครบ ข้ามได้เฉพาะก่อนเริ่มสืบสวน</p>`:'<p class="bnote">เหลือคดีนี้เป็นคดีสุดท้าย</p>'}
+    </section></aside>
+  </div>`;
+  tick();
 }
 
 function renderCase(){
   const k=S.idx,C=CASES[k],c=S.cs[k];
-  $('#play').innerHTML=`<div class="hud"><div class="wrap hudin">
-    <div class="hcase"><span class="cnum">คดีที่ ${k+1} จาก ${CASES.length}<button class="quit" data-quit>ออกจากภารกิจ</button></span><b class="disp">${C.title}</b></div>
-    <div class="hstat"><div class="clock" id="clock"><span>เวลา</span><b id="tm">0:00</b></div>
-    <div class="meter"><span class="ml">คะแนนคดีนี้ <b id="pt">${C.P}</b> / ${C.P}</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div>
-  </div></div>
+  if(!c.go){renderBrief(k);return}
+  $('#play').innerHTML=`${hudHTML(k,0)}
   <div class="wrap grid">
     <main class="col">
-      <figure class="scene paper">${C.scene}<figcaption>${C.place}</figcaption></figure>
-      <article class="paper sheet"><h2>${C.title}</h2><div class="mission"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" fill="#d62839" stroke="#1c2320" stroke-width="2"/><circle cx="21" cy="21" r="12.5" fill="#fff"/><circle cx="21" cy="21" r="6" fill="#d62839"/></svg><div><span class="mt">ภารกิจของนักสืบ</span><span class="mm">${C.mission}</span></div></div><p>${C.story}</p><div class="lead"><b>ผู้เกี่ยวข้องชี้ตัว</b><p>${C.lead}</p></div></article>
+      ${storyHTML(C)}
       <section class="paper evs"><div class="sechead"><h3>หลักฐาน</h3><span>ตรวจแล้ว ${c.ex.length} จาก ${C.ev.length} ชิ้น</span></div>
       ${C.ev.map((e,i)=>{const s=c.ex.includes(i);return `<div class="ev ${s?'seen':''}"><button class="evh" data-ev="${i}" aria-expanded="${s}"><span class="tag t-${e.k}">${TAG[e.k]}</span><span class="evt">${e.t}</span><span class="chev">${s?'ตรวจแล้ว':'แตะเพื่อตรวจ'}</span></button>${s?`<div class="evb">${e.b?`<p>${e.b}</p>`:''}${e.v||''}</div>`:''}</div>`}).join('')}
       </section>
@@ -1087,6 +1197,7 @@ function tick(){
   const p=c.st==='closed'?c.pts:Math.max(0,tpts(k,t)-c.ded);
   const tm=$('#tm'),pt=$('#pt'),bar=$('#bar'),gl=$('#gl');
   if(!tm)return;
+  if(!c.go){tm.textContent='0:00';pt.textContent=C.P;bar.style.width='100%';bar.classList.remove('low');gl.textContent='เวลาจะเริ่มเมื่อกด “เริ่มสืบสวน”';return}
   tm.textContent=fmt(t);pt.textContent=p;
   bar.style.width=(p/C.P*100).toFixed(1)+'%';bar.classList.toggle('low',t>C.G||c.ded>0);
   const ov=Math.floor(t)-C.G;gl.textContent=(c.ded?'ตอบผิดหัก '+c.ded+' · ':'')+(ov<=0?'อีก '+fmt(C.G-t)+' จะเริ่มหักคะแนน':'เกิน '+Math.round(C.G/60)+' นาที หัก '+Math.ceil(ov/60)+' คะแนน');
@@ -1109,7 +1220,7 @@ function answer(i){
   const k=S.idx,C=CASES[k],c=S.cs[k],qn=c.st==='q1'?1:0,Q=C.q[qn];
   if(i===Q.a){
     if(qn===0){c.st='q1';save();renderCase();return}
-    c.acc+=Date.now()-c.at;c.at=null;c.time=el(c);c.tp=tpts(k,c.time);c.pts=Math.max(0,c.tp-c.ded);c.st='closed';save();renderCase();return}
+    c.acc+=Date.now()-c.at;c.at=null;c.time=el(c);c.tp=tpts(k,c.time);c.pts=Math.max(0,c.tp-c.ded);c.st='closed';S.q=S.q.filter(x=>x!==k);save();renderCase();return}
   if(!c.qw[qn].includes(i)){c.qw[qn].push(i);c.ded+=C.DQ;c.wq++}
   save();renderCase();bump('−'+C.DQ+' คะแนน');
 }
@@ -1118,15 +1229,25 @@ const OV=$('#ov');
 function ov(html,closable){OV.innerHTML=html;OV.hidden=false;OV.dataset.c=closable?'1':'';document.body.classList.add('lock');const f=OV.querySelector('button');if(f)f.focus({preventScroll:true})}
 function cov(){OV.hidden=true;OV.innerHTML='';document.body.classList.remove('lock')}
 
+/* แฟ้มผู้ต้องสงสัย: แถบรูปด้านบนสลับดูได้ทันที + แท็บ "เทียบทั้ง 5" · DT จำแท็บล่าสุดไว้ให้ปุ่มลอย */
+let DT='all';
 function openDos(h){
-  const x=H[h];
-  ov(`<div class="dos paper" style="--c:${x.col}"><div class="dhead">${pic(h)}<div><small>แฟ้มผู้ต้องสงสัย</small><h2>${x.name} <span>${x.en}</span></h2><p class="nick">ฉายา “${x.nick}”</p></div></div>
-  <dl><dt>แหล่งกบดาน (สร้างที่)</dt><dd>${x.home}</dd><dt>พฤติกรรมที่ทราบ (หน้าที่)</dt><dd><ul>${x.acts.map(a=>`<li>${a}</li>`).join('')}</ul></dd>${x.hist?`<dt>ประวัติ</dt><dd>${x.hist}</dd>`:''}<dt>คู่ปรับ</dt><dd>${x.riv}</dd></dl>
-  <button class="btn" data-close>ปิดแฟ้ม</button></div>`,true);
+  if(h!=='all'&&!H[h])h='all';DT=h;
+  const tabs=`<div class="dtabs" role="tablist" aria-label="เลือกแฟ้มผู้ต้องสงสัย">${ORDER.map(y=>`<button type="button" role="tab" class="dt ${y===h?'on':''}" data-dt="${y}" style="--c:${H[y].col}" aria-selected="${y===h}" aria-label="แฟ้ม ${H[y].name}">${pic(y)}<span>${H[y].name}</span></button>`).join('')}<button type="button" role="tab" class="dt dtall ${h==='all'?'on':''}" data-dt="all" aria-selected="${h==='all'}" aria-label="เทียบทั้ง 5 ตัว"><b>เทียบ<br>ทั้ง 5</b></button></div>`;
+  if(h==='all'){
+    ov(`<div class="dos paper">${tabs}<h2 class="dcmp">เทียบผู้ต้องสงสัยทั้ง 5</h2><div class="cmp">${ORDER.map(y=>{const z=H[y];return `<div class="cr" style="--c:${z.col}">${pic(y)}<div><b>${z.name}</b> <small>${z.nick}</small><p><span>สร้างที่</span>${z.home.split(' · ')[0]}</p><p><span>หน้าที่เด่น</span>${z.key}</p><p><span>คู่ปรับ</span>${z.riv}</p></div></div>`}).join('')}</div>
+    <p class="vn">แตะรูปด้านบนเพื่อเปิดแฟ้มฉบับเต็มของแต่ละตัว</p><button class="btn" data-close>ปิดแฟ้ม</button></div>`,true);
+  }else{
+    const x=H[h];
+    ov(`<div class="dos paper" style="--c:${x.col}">${tabs}<div class="dhead">${pic(h)}<div><small>แฟ้มผู้ต้องสงสัย</small><h2>${x.name} <span>${x.en}</span></h2><p class="nick">ฉายา “${x.nick}”</p></div></div>
+    <dl><dt>แหล่งกบดาน (สร้างที่)</dt><dd>${x.home}</dd><dt>พฤติกรรมที่ทราบ (หน้าที่)</dt><dd><ul>${x.acts.map(a=>`<li>${a}</li>`).join('')}</ul></dd>${x.hist?`<dt>ประวัติ</dt><dd>${x.hist}</dd>`:''}<dt>คู่ปรับ</dt><dd>${x.riv}</dd></dl>
+    <button class="btn" data-close>ปิดแฟ้ม</button></div>`,true);
+  }
+  OV.scrollTop=0;const a=OV.querySelector('.dt.on');if(a)a.focus({preventScroll:true});
 }
 
 function showClosed(k){
-  const C=CASES[k],c=S.cs[k],last=k===CASES.length-1;
+  const C=CASES[k],c=S.cs[k],last=!S.q.some(x=>x!==k);
   ov(`<div class="closed paper"><div class="stamp">ปิดคดี</div><p class="cn">คดีที่ ${k+1} จาก ${CASES.length}</p><h2>${C.title}</h2>
   <div class="res"><div><span>เวลาที่ใช้</span><b>${fmt(c.time)}</b></div><div><span>คะแนนตามเวลา</span><b>${c.tp} / ${C.P}</b></div><div><span>หักจากตอบผิด ${c.wa+c.wq} ครั้ง</span><b>−${c.ded}</b></div><div class="net"><span>คะแนนสุทธิ</span><b>${c.pts} / ${C.P}</b></div></div>
   ${fragFull(k)?`<div class="frag ok">ได้รับชิ้นส่วนลับที่ ${k+1} แบบสมบูรณ์</div>`:`<div class="frag torn">ได้รับชิ้นส่วนลับที่ ${k+1} แต่ฉีกขาด เพราะเคยตอบผิดในคดีนี้ ซ่อมได้ในภารกิจพิเศษ</div>`}<h3>สรุปคดี</h3><p>${C.sum}</p>
@@ -1135,8 +1256,9 @@ function showClosed(k){
 
 function next(){
   cov();
-  if(S.idx>=CASES.length-1){S.phase='pick'}
-  else{S.idx++;S.cs[S.idx].at=Date.now()}
+  S.q=S.q.filter(x=>x!==S.idx);
+  if(!S.q.length){S.phase='pick'}
+  else{S.idx=S.q[0]}
   save();render();window.scrollTo(0,0);
 }
 
@@ -1182,7 +1304,7 @@ $('#startForm').addEventListener('submit',e=>{
   }
   {let A={};try{A=JSON.parse(localStorage.getItem('phyto-attempts')||'{}')}catch(er){}const ak=S.name.trim().toLowerCase()+'|'+(rd?rd.code:'');const r=A[ak]||{n:0,first:Date.now()};r.n++;A[ak]=r;try{localStorage.setItem('phyto-attempts',JSON.stringify(A))}catch(er){}S.attempt=r.n;S.firstAt=r.first}
   if(rd){S.order=rd.order;S.var=rd.var;S.mv=rd.mv;S.short=rd.short;S.code=rd.code;if(rd.same)S.seed=rd.P}
-  S.phase='case';S.idx=0;S.cs[0].at=Date.now();save();render();window.scrollTo(0,0);
+  buildCases();S.phase='case';S.idx=0;S.q=CASES.map((_,i)=>i);save();render();window.scrollTo(0,0);
 });
 $('#intro').addEventListener('click',e=>{const b=e.target.closest('[data-dos]');if(b)openDos(b.dataset.dos)});
 
@@ -1192,6 +1314,9 @@ $('#play').addEventListener('click',e=>{
   if(S.phase!=='case')return;
   const k=S.idx,C=CASES[k],c=S.cs[k];
   if(b.dataset.dos){openDos(b.dataset.dos);return}
+  if(b.id==='bgo'){if(!c.go){c.go=true;c.at=Date.now();save();renderCase();const ev=$('.evs'),hd=$('.hud');if(ev)window.scrollTo(0,ev.getBoundingClientRect().top+window.scrollY-(hd?hd.offsetHeight:0)-12)}return}
+  if(b.id==='bskip'){if(!c.go&&S.q.some(x=>x!==k)){S.q=S.q.filter(x=>x!==k);S.q.push(k);c.sk=(c.sk||0)+1;S.idx=S.q[0];save();render();window.scrollTo(0,0)}return}
+  if(!c.go)return;
   if(b.dataset.ev!=null){const i=+b.dataset.ev;if(!c.ex.includes(i)){c.ex.push(i);save();renderCase()}return}
   if(b.dataset.cut){const h=b.dataset.cut;c.cut=c.cut.includes(h)?c.cut.filter(x=>x!==h):[...c.cut,h];c.pick=c.pick.filter(x=>x!==h);save();renderCase();return}
   if(b.dataset.pick){const h=b.dataset.pick,need=C.culprits.length;
@@ -1201,7 +1326,10 @@ $('#play').addEventListener('click',e=>{
   if(b.dataset.opt!=null){answer(+b.dataset.opt)}
 });
 
+$('#fcs').innerHTML=ORDER.map(h=>pic(h)).join('');
+$('#dosfab').addEventListener('click',()=>openDos(DT));
 OV.addEventListener('click',e=>{
+  const dt=e.target.closest('[data-dt]');if(dt){openDos(dt.dataset.dt);return}
   if(e.target.closest('[data-close]')||(e.target===OV&&OV.dataset.c)){cov();return}
   if(e.target.closest('#next'))next();
 });
@@ -1374,26 +1502,38 @@ function netHTML(st){
   <div class="phrase" aria-label="ข้อความลับ">${st.items.map((it,i)=>sp.net[i]?`<b>${it.w}</b>`:'<i>?</i>').join('')}</div>${rows}`;
 }
 
+const pairEv=(M,st)=>!!(M.ev&&st&&st.type==='match'&&st.items&&st.items.length===M.ev.length);
 function stepHTML(){
   const M=SPM[S.sp.m],sp=S.sp,st=M.steps[sp.step],lack=(st.need||[]).filter(k=>!fragOK(k));
   let body='';
   if(st.type==='net')body=netHTML(st);
   else if(lack.length)body=`<p class="warn">ขั้นนี้ต้องใช้ชิ้นส่วนที่ ${lack.map(k=>k+1).join(', ')} ซึ่งยังฉีกขาดอยู่ ซ่อมชิ้นส่วนก่อน</p>`;
   else if(st.type==='mcq'){const w=sp.qw[sp.step]||[];body=`${useF(M,st)}<div class="opts">${perm(st.o.length,"m"+sp.m+"s"+sp.step).map((i,j)=>{const o=st.o[i],x=w.includes(i);return `<button class="opt ${x?'wrong':''}" data-spo="${i}" ${x?'disabled':''}><span class="ol">${OL[j]}</span><span>${o.t}</span></button>${x?`<p class="fb bad">${o.f}</p>`:''}`}).join('')}</div>`}
+  else if(pairEv(M,st)){
+    /* ภารกิจที่มีหลักฐานรายเหตุการณ์: วางหลักฐานคู่กับช่องตอบของเหตุการณ์นั้น อ่านแล้วตอบได้ทันที */
+    body=`<div class="mcases">${st.items.map((it,i)=>{const v=sp.sel['m'+i]??'',e=M.ev[i];return `<div class="mcase ${sp.mw.includes(i)?'bad':''}"><p class="mno">เหตุการณ์ที่ ${i+1}</p><h4>${it.l}</h4>
+      <div class="ev seen"><div class="evh"><span class="tag t-lab">ผลตรวจ</span><span class="evt">${e.t}</span></div><div class="evb">${e.b?`<p>${e.b}</p>`:''}${e.v}</div></div>
+      <label class="mpick"><span>เหตุการณ์ที่ ${i+1} เกิดจาก</span><select data-sel="m${i}"><option value="">เลือก…</option>${st.ch.map((c,j)=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${c}</option>`).join('')}</select></label></div>`}).join('')}</div><button class="btn big" id="spmatch">ตรวจคำตอบทั้ง ${st.items.length} เหตุการณ์</button>${sp.mfb?`<div class="fb bad">${sp.mfb}</div>`:''}`;
+  }
   else body=`<div class="mlist">${st.items.map((it,i)=>{const v=sp.sel['m'+i]??'';return `<label class="mrow ${sp.mw.includes(i)?'bad':''}"><span>${it.l}</span><select data-sel="m${i}"><option value="">เลือก…</option>${st.ch.map((c,j)=>`<option value="${j}" ${String(v)===String(j)?'selected':''}>${c}</option>`).join('')}</select></label>`}).join('')}</div><button class="btn big" id="spmatch">ตรวจคำตอบ</button>${sp.mfb?`<div class="fb bad">${sp.mfb}</div>`:''}`;
-  const done=M.steps.slice(0,sp.step).map((s,i)=>`<p class="dstep">ขั้นที่ ${i+1} ผ่านแล้ว: ${s.q}</p>`).join('');
+  /* ขั้นที่ผ่านแล้ว: ถ้าเป็นขั้นจับคู่ที่มีหลักฐาน แสดงคำตอบที่ถูกของแต่ละเหตุการณ์ และเปิดดูหลักฐานซ้ำได้ */
+  const done=M.steps.slice(0,sp.step).map((s,i)=>pairEv(M,s)?`<section class="paper dsum"><p class="dstep">ขั้นที่ ${i+1} ผ่านแล้ว: ${s.q}</p>${s.items.map((it,j)=>{const e=M.ev[j];return `<details class="dmatch"><summary><span>${j+1}. ${it.l}</span><b>${s.ch[it.a]}</b></summary><div class="evb">${e.b?`<p>${e.b}</p>`:''}${e.v}</div></details>`}).join('')}</section>`:`<p class="dstep">ขั้นที่ ${i+1} ผ่านแล้ว: ${s.q}</p>`).join('');
   return `${done}<section class="paper sheet spstep"><p class="stepn">ขั้นที่ ${sp.step+1} จาก ${M.steps.length}</p><h3>${st.q}</h3>${body}<p class="hint">ตอบผิด หักครั้งละ 1 คะแนน</p></section>`;
 }
 
 function renderSp(){
-  const M=SPM[S.sp.m],sp=S.sp;
+  const M=SPM[S.sp.m],sp=S.sp,cur=M.steps[sp.step];
+  /* ภารกิจที่มีหลักฐานรายเหตุการณ์: ขั้นที่ไม่ได้ใช้ชิ้นส่วนลับ ให้ชิ้นส่วนลับไปอยู่ใต้ขั้นนั้น ช่องตอบจะได้อยู่ใกล้ด้านบน */
+  const fragsBelow=!!M.ev&&!(cur.need&&cur.need.length);
+  const fragsHTML=`<section class="paper frags"><div class="sechead"><h3>ชิ้นส่วนลับที่สะสมมา</h3><span>ใช้ได้ ${SIX.filter(k=>fragOK(k)).length} จาก 6 ชิ้น</span></div><p class="fintro">${M.fintro}</p><div class="fgrid">${SIX.map(k=>fragHTML(k)).join('')}</div></section>`;
   $('#play').innerHTML=`<div class="hud"><div class="wrap hudin"><div class="hcase"><span class="cnum">ภารกิจพิเศษ ${sp.m+1}<button class="quit" data-quit>ออกจากภารกิจ</button></span><b class="disp">${M.title}</b></div><div class="hstat"><div class="clock" id="clock"><span>เวลา</span><b id="tm">0:00</b></div><div class="meter"><span class="ml">โบนัส <b id="pt">10</b> / 10</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div></div></div>
   <div class="wrap spw"><div class="col">
     ${M.scene?`<figure class="scene paper">${M.scene}<figcaption>เรือนเพาะชำของโรงเรียน</figcaption></figure>`:''}
     <article class="paper sheet"><h2>${M.title}</h2><div class="mission">${TGT}<div><span class="mt">ภารกิจพิเศษ</span><span class="mm">${M.mission}</span></div></div><p>${M.story}</p></article>
-    ${M.ev?`<section class="paper evs"><div class="sechead"><h3>หลักฐานในที่เกิดเหตุ</h3></div>${M.ev.map(e=>`<div class="ev seen"><div class="evh"><span class="tag t-lab">ผลตรวจ</span><span class="evt">${e.t}</span></div><div class="evb">${e.b?`<p>${e.b}</p>`:''}${e.v}</div></div>`).join('')}</section>`:''}
-    <section class="paper frags"><div class="sechead"><h3>ชิ้นส่วนลับที่สะสมมา</h3><span>ใช้ได้ ${SIX.filter(k=>fragOK(k)).length} จาก 6 ชิ้น</span></div><p class="fintro">${M.fintro}</p><div class="fgrid">${SIX.map(k=>fragHTML(k)).join('')}</div></section>
+    ${M.ev&&!pairEv(M,M.steps.find(s=>s.type==='match')||{})?`<section class="paper evs"><div class="sechead"><h3>หลักฐานในที่เกิดเหตุ</h3></div>${M.ev.map(e=>`<div class="ev seen"><div class="evh"><span class="tag t-lab">ผลตรวจ</span><span class="evt">${e.t}</span></div><div class="evb">${e.b?`<p>${e.b}</p>`:''}${e.v}</div></div>`).join('')}</section>`:''}
+    ${fragsBelow?'':fragsHTML}
     ${stepHTML()}
+    ${fragsBelow?fragsHTML:''}
   </div></div>`;
   spTick();
   if(sp.st==='done')showSpDone();
