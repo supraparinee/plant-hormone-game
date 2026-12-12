@@ -143,7 +143,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   <div class="wrap">
     <div class="ihead">
       <h1>สำนักงานนักสืบพฤกษา</h1>
-      <p>มีเหตุประหลาดเกิดกับพืชทั่วเมือง ผู้ต้องสงสัยมีห้าราย ทุกรายเป็นฮอร์โมนพืช ตรวจหลักฐาน อ่านแฟ้มประวัติ แล้วชี้ตัวคนร้ายให้ถูกและให้เร็วที่สุด</p>
+      <p>มีเหตุประหลาดเกิดกับพืชทั่วเมือง ผู้ต้องสงสัยมีห้าราย ทุกรายเป็นฮอร์โมนพืช ตรวจหลักฐาน อ่านแฟ้มประวัติ แล้วชี้ตัวคนร้ายให้ถูกและให้เร็วที่สุด ลงทะเบียนแล้วเลือกได้ว่าจะเข้าห้องทดลองเพื่อพิสูจน์หน้าที่ของฮอร์โมนด้วยตัวเองก่อน หรือเข้าสำนักงานไขคดีเลย</p>
     </div>
     <div class="lineup" id="lineup"></div>
     <p class="lnote">แตะผู้ต้องสงสัยเพื่อเปิดแฟ้มประวัติได้ทุกเมื่อ</p>
@@ -191,7 +191,7 @@ button{font:inherit;cursor:pointer;color:inherit}
         <label for="rc">รหัสห้องเรียน <small class="opttag">(ถ้าครูให้มา)</small></label>
         <input id="rc" placeholder="เช่น 52A7" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <p class="err" id="err"></p>
-        <button class="btn big" type="submit">รับคดีแรก</button>
+        <button class="btn big" type="submit">ลงทะเบียน เข้าสำนักงาน</button>
         <button type="button" class="tbtn" id="tbtn">สำหรับครู: ตั้งชุดคดีให้ทั้งห้อง</button>
         <p class="src">เนื้อหาอ้างอิงบทเรียน “ฮอร์โมนพืช” ของ สสวท. (scimath.org)</p>
       </form>
@@ -324,6 +324,193 @@ button{font:inherit;cursor:pointer;color:inherit}
 .opt.wrong{text-decoration:line-through;opacity:.55;cursor:default}
 .opts .fb{margin-top:0}
 .hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+</style>
+<style>
+/* ห้องโถง: ประตู 2 บานแยกโทนชัดเจน · ห้องทดลอง = ขาว-ฟ้าอมเขียว ลายกระดาษกราฟ · สำนักงานคดี = แฟ้มสีน้ำตาลอ่อน บนโต๊ะเขียวเดิม */
+.hall{padding-block:clamp(20px,4vw,40px) 40px;max-width:1040px}
+.hhd{color:#fff;margin-bottom:20px}
+.hhd small{color:#a9cdb8;font-size:15px}
+.hhd h1{font-size:clamp(28px,4.5vw,44px);margin-top:4px}
+.hhd p{color:#cfe3d6;max-width:66ch;margin:.5em 0 0}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px}
+.door{border-radius:14px;padding:22px 20px 20px;display:flex;flex-direction:column;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.door .ico{width:76px;height:76px}
+.door h2{font-size:clamp(25px,3vw,31px);margin:10px 0 6px}
+.door>p{margin:0 0 12px}
+.dtags{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px}
+.dtags li{font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px}
+.dprog{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding-top:12px;border-top:1.5px dashed currentColor;font-weight:600}
+.pips{display:flex;gap:5px}
+.pips i{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;opacity:.55}
+.pips i.on{opacity:1;background:var(--c,currentColor)}
+.dlab{color:#0f3532;border:3px solid #14857a;background-color:#f5fcfa;background-image:linear-gradient(rgba(20,133,122,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(20,133,122,.09) 1px,transparent 1px);background-size:20px 20px}
+.dlab .dtags li{background:#d3efe9;color:#0b5f58}
+.dlab .btn{background:#0b6e66;border-color:#0b6e66}
+.dcase{color:#2e2410;border:3px solid #8a6d2b;background:#f7ecca}
+.dcase .dtags li{background:#1c2320;color:#ffd23f}
+.dcase .pips i.on{background:#1f6b3a;border-color:#1f6b3a}
+.hfoot{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.hfoot .btn.sec{min-height:40px;font-size:15px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.gup{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.gup summary{cursor:pointer;color:var(--mut)}
+.gup .btn{margin-top:4px}
+/* ปีกห้องทดลอง */
+body.labmode{background-color:#eaf5f2;background-image:linear-gradient(rgba(20,133,122,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(20,133,122,.1) 1px,transparent 1px);background-size:24px 24px}
+body.labmode .credit{color:#3b5c57;border-top-color:rgba(0,0,0,.1)}
+.lhud{background:#0b5f58}
+.lhud .cnum{color:#bfeee6}
+.lmeta{font-size:15px;color:#d8f5f0}
+.lmeta b{font-size:22px;color:#fff;font-family:Mitr,sans-serif}
+.lab{padding-block:20px 40px;max-width:1040px}
+.lsheet{background:#fff;border:2px solid #14857a;border-radius:14px;padding:20px;margin-bottom:18px;color:#12312d}
+.lsheet h1{color:#0b4d47;font-size:clamp(26px,4vw,38px)}
+.lsheet>p{margin:.5em 0 0}
+.lsteps{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;counter-reset:s}
+.lsteps li{counter-increment:s;background:#e3f4f0;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.45}
+.lsteps b{display:block;font-family:Mitr,sans-serif;font-weight:500;font-size:18px;color:#0b5f58}
+.lsteps b::before{content:counter(s) ". "}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}
+.room{background:#fff;border-radius:14px;border:2px solid #cfe6e1;border-top:7px solid var(--c);padding:16px;display:flex;gap:14px;align-items:flex-start;color:#12312d}
+.room>svg{width:64px;height:64px;flex:none}
+.room>div{flex:1;display:flex;flex-direction:column;align-self:stretch}
+.rn{font-size:14px;color:#3d6b65;font-weight:600}
+.room h3{font-size:21px;margin:2px 0 6px}
+.room p{margin:0 0 10px;font-size:15.5px}
+.rq{background:#f1faf7;border-left:4px solid var(--c);padding:6px 10px;border-radius:4px}
+.rq b{display:block;font-size:13.5px;color:#3d6b65}
+.room .btn{margin-top:auto;background:#0b6e66;border-color:#0b6e66;font-size:15.5px}
+.lnote{color:#3b5c57;font-size:14px;text-align:center;margin:18px 0 0}
+.rok{font-style:normal;background:#0b6e66;color:#fff;border-radius:999px;padding:0 8px;font-size:12.5px;margin-left:4px}
+/* ห้องทดลองออกซิน */
+.lback{background:none;border:0;color:#0b5f58;font-weight:600;font-size:15px;padding:6px 0;margin-bottom:8px;min-height:40px}
+.lsheet h1{font-size:clamp(22px,3.4vw,32px)}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}
+.lcard{background:#fff;border:2px solid #cfe6e1;border-radius:14px;padding:16px;color:#12312d}
+.stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.stb{text-align:left;border:2px solid #cfe6e1;background:#f5fbfa;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;line-height:1.3;min-height:44px}
+.stb small{font-size:12.5px;color:#3d6b65}
+.stb b{font-family:Mitr,sans-serif;font-weight:500;font-size:15.5px}
+.stb em{font-style:normal;font-size:12.5px;color:#3d6b65;margin-top:2px}
+.stb.on{border-color:#0b6e66;background:#0b6e66;color:#fff}
+.stb.on small,.stb.on em{color:#cdeee8}
+.lpb{background:var(--bg);border:2px solid var(--bd);border-left-width:7px;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.lpb p{margin:0;font-size:15.5px;line-height:1.55}
+.lpb p+p{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
+.lpb b:first-child{display:block;font-family:Mitr,Sarabun,sans-serif;font-weight:500;font-size:13.5px;color:#4a3a00}
+.lpq{font-size:17px!important;font-weight:700}
+.lpq b:first-child{display:table!important;background:#262b2a;color:#ffd54a!important;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.lpc{color:#3d4a48}
+.lh{font-size:17px;margin:14px 0 8px;color:#0b5f58}
+.lh small{font-family:Sarabun,sans-serif;font-weight:600;font-size:13.5px;color:#a15c00;background:#fff1c9;border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.bench>.lh:first-of-type{margin-top:0}
+.howto{background:#fff6d6;border:2.5px solid #e0a800;border-radius:12px;padding:10px 12px 12px;margin-bottom:14px}
+.hwt{display:inline-block;font-family:Mitr,sans-serif;font-weight:600;font-size:16px;background:#1c2320;color:#ffd23f;border-radius:6px;padding:1px 10px;margin-bottom:8px}
+.howto ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.howto li{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;line-height:1.3;color:#2e2410}
+.howto i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:#e0a800;color:#fff;display:grid;place-items:center;font-family:Mitr,sans-serif;font-size:15px}
+@media(max-width:420px){.howto ol{grid-template-columns:1fr}}
+.trs{display:grid;gap:6px}
+.trb{text-align:left;border:2px solid #cfe6e1;background:#fff;border-radius:8px;padding:8px 12px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15.5px;line-height:1.35}
+.trb small{flex:none;font-size:12px;color:#0b6e66;background:#d3efe9;border-radius:999px;padding:1px 8px}
+.trb.on{border-color:#0b6e66;background:#e3f4f0;box-shadow:inset 5px 0 0 #0b6e66}
+.stage{margin:14px 0 0;background:#f5fbfa;border:2px solid #cfe6e1;border-radius:10px;padding:8px;text-align:center}
+.stage svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto}
+.stage figcaption{font-weight:600;color:#0b5f58;font-size:15px;margin-top:4px}
+.lres{margin-top:10px;border-radius:10px;padding:10px 14px;border:2px solid}
+.lres b{display:block;font-family:Mitr,sans-serif;font-weight:500;font-size:17px}
+.lres span{font-size:14.5px}
+.lres p{margin:6px 0 0;font-size:15px}
+.lres.ok{border-color:#1f8a4c;background:#eaf8ef}
+.lres.no{border-color:#c98a00;background:#fff6dc}
+/* ชุดเวนต์: นักเรียนวัดมุมโค้งด้วยไม้โปรฯ และบันทึกผลลงสมุดแล็บเอง */
+.stage.mz svg{max-width:460px;border-radius:8px;touch-action:none;cursor:crosshair}
+.stage.mz svg:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.mzf{margin-top:10px;border:2px solid #7a5bb5;background:#f6f2fc;border-radius:10px;padding:10px 14px}
+.mzh{display:block;font-family:Mitr,sans-serif;font-weight:500;font-size:17px;color:#3d2a6b}
+.mzs{display:flex;gap:8px;align-items:flex-start;margin:10px 0 6px;font-size:15px;font-weight:600;color:#2c2540}
+.mzs i{flex:none;font-style:normal;width:22px;height:22px;border-radius:50%;background:#7a5bb5;color:#fff;display:grid;place-items:center;font-size:13px}
+.mzv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15.5px;font-weight:600}
+.mzv input{width:86px;font-size:20px;font-weight:700;text-align:center;padding:6px 8px;border:2px solid #7a5bb5;border-radius:8px}
+.mzv input:disabled{background:#ece7f6;color:#3d2a6b;opacity:1}
+.mzn{margin:4px 0 0;font-size:14px;color:#4a3a6b}
+.mzp{margin:6px 0 0;font-size:15px}
+.mzok{margin-top:10px;width:100%;background:#7a5bb5;border-color:#7a5bb5;color:#fff}
+.nbt{width:100%;border-collapse:collapse;background:#fff;border-radius:6px;overflow:hidden;font-size:14px;margin-top:4px}
+.nbt th{background:#7a5bb5;color:#fff;font-weight:600;padding:4px 6px;text-align:left;font-size:13px}
+.nbt td{border-top:1px solid #e2dbef;padding:4px 6px;vertical-align:middle}
+.nbt td:first-child{display:flex;align-items:center;gap:6px}
+.nbt td:first-child svg{flex:none;width:40px;height:auto;border-radius:4px}
+.nbt td:nth-child(2),.nbt td:nth-child(3),.nbt td:nth-child(4){white-space:nowrap;font-weight:700;text-align:center}
+.nbt td.nbp{color:#a0782a;font-weight:600}.nbt tr.emp td.nbp{color:#c4a56a}
+.nbt tr.emp td{color:#9a92ad}
+.nbx{margin:4px 0 0;font-size:13px;color:#4a3a6b}
+.prs{display:flex;flex-wrap:wrap;gap:6px}
+.prb{border:2px solid #cfe6e1;background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;font-size:15px}
+.prb.on{border-color:#0b6e66;background:#0b6e66;color:#fff}
+.prb:disabled,.trb:disabled,.stb:disabled{opacity:.5;cursor:not-allowed}
+.bench .btn.big{background:#0b6e66;border-color:#0b6e66}
+.lhint{font-size:14px;color:#3d6b65;margin:6px 0 0;text-align:center}
+.nb h3{font-size:20px;margin-bottom:8px;color:#0b4d47}
+.rsl{display:inline-block;font-style:normal;font-weight:700;font-size:13.5px;line-height:1.5;padding:0 8px;border-radius:999px;white-space:nowrap}
+.rsl.to{background:#d4f0dd;color:#14592f;border:1.5px solid #5cb87d}
+.rsl.none,.rsl.away{background:#eceff0;color:#3d4a48;border:1.5px solid #b9c2c0}
+.lres p.lgo{font-weight:700;color:#0b5f58;background:#fff;border-radius:6px;padding:4px 8px}
+.sxq{margin-top:18px;background:var(--bg);border:2px solid var(--bd);border-left-width:7px;border-radius:10px;padding:4px 12px 12px}
+.sxq .lh{margin-top:10px}
+.sxp{margin:0 0 4px;font-size:15.5px}
+.sxq .xq{background:#fff}
+.sxq .xq.ok{background:#f1fbf4}
+.slock{margin:6px 0 0;background:#f4f6f6;border:1.5px dashed #9aaaa7;border-radius:8px;padding:8px 12px;color:#3d4a48;font-size:15px}
+.slock b{display:block;color:#5b6664}
+.snx{margin-top:12px;width:100%;background:#0b6e66;border-color:#0b6e66;color:#fff}
+.xr{display:inline-block;font-style:normal;font-weight:700;font-size:12.5px;padding:0 7px;border-radius:999px;white-space:nowrap;background:#eceff0;color:#3d4a48;border:1px solid #b9c2c0}
+.xr.to{background:#d4f0dd;color:#14592f;border-color:#5cb87d}
+.fst{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.fst li{border:1.5px solid #c9d3d1;border-left:5px solid var(--bd);border-radius:8px;padding:5px 10px;font-size:14.5px;background:#fff}
+.fst li b{display:block;font-size:13px;color:#7a8583}
+.fst li.y b{color:#16663a}
+.rcl{list-style:none;padding:0;margin:8px 0 4px}
+.rcl li{border-left:5px solid var(--bd);background:#f7faf9;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:15px}
+.nbg{background:var(--bg);border-left:6px solid var(--bd);border-radius:10px;padding:8px 10px;margin-top:10px}
+.nbg h4{font-family:Mitr,sans-serif;font-weight:500;font-size:16px;margin:0 0 4px;color:#12312d}
+.nbg h4 small{font-family:Sarabun,sans-serif;font-weight:400;font-size:13px;color:#4a5a57}
+.nbr{display:flex;gap:10px;align-items:center;padding:5px 0;border-top:1px solid rgba(0,0,0,.07)}
+.nbr>svg{flex:none;width:52px;height:auto;border-radius:6px;border:1px solid rgba(0,0,0,.12)}
+.nbd{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:14px;line-height:1.35}
+.nbd b{font-size:15px}
+.ctl{font-weight:600;font-size:11.5px;background:#fff;color:#0b5f58;border-radius:4px;padding:0 5px}
+.nbc{margin:6px 0 2px;padding:6px 8px;background:rgba(255,255,255,.7);border-radius:6px;font-size:14px;line-height:1.45}
+.nbc b{color:#4a3a00}
+.stb{border-left:6px solid var(--bd)}
+.stb:not(.on){background:var(--bg)}
+.nbe0{color:#3d6b65;font-size:14.5px;margin:0}
+.xpl{margin-bottom:14px}
+.xpl h2{font-size:clamp(20px,3vw,26px);color:#0b4d47}
+.xpl>p{margin:.4em 0 12px}
+.xq{border:2px solid #cfe6e1;border-radius:12px;padding:12px 14px;margin-top:10px}
+.xq.ok{border-color:#1f8a4c;background:#f1fbf4}
+.xn{font-size:13px;font-weight:700;color:#3d6b65}
+.xq.ok .xn{color:#16663a}
+.xq h3{font-size:17.5px;margin:2px 0 8px}
+.xq fieldset{border:0;padding:0;margin:0 0 10px}
+.xq legend{font-weight:700;font-size:14px;color:#0b5f58;margin-bottom:4px}
+.evr{display:block;margin-top:4px;font-weight:600;font-size:13.5px;color:#7a4a00;background:#fff1c9;border:1px solid #e0a800;border-radius:6px;padding:3px 8px}
+.xo{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;font-size:15.5px;line-height:1.4;cursor:pointer}
+.xo:hover{background:#f1faf7}
+.xo input{margin-top:4px;flex:none;width:18px;height:18px;accent-color:#0b6e66}
+.xq .btn{background:#0b6e66;border-color:#0b6e66;min-height:42px;font-size:16px}
+.xa{font-weight:700;margin:0 0 6px}
+.xw{margin:0 0 4px;font-size:14.5px}
+.found{position:relative;border-color:#0b6e66;background:#f3fbf9}
+.found h2{font-size:clamp(20px,3vw,26px);color:#0b4d47;padding-right:110px}
+.found ul{margin:10px 0;padding-left:1.2em}
+.found li{margin:4px 0}
+.lstat{font-size:14px;color:#3d6b65}
+.found .btn{background:#0b6e66;border-color:#0b6e66}
+.lstamp{position:absolute;top:12px;right:12px;transform:rotate(8deg);border:3px solid #c0392b;color:#c0392b;border-radius:8px;padding:4px 8px;font-family:Mitr,sans-serif;font-weight:600;font-size:13px;line-height:1.2;text-align:center;background:rgba(255,255,255,.7)}
+@media(max-width:900px){.lgrid{grid-template-columns:1fr}.stabs{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.lcard{padding:12px 10px}.found h2{padding-right:0;margin-top:44px}.xq{padding:10px}}
+@media(max-width:520px){.room{padding:14px 12px;gap:10px}.room>svg{width:48px;height:48px}.door{padding:18px 14px 16px}}
 </style>
 <div id="play"></div>
 
@@ -1097,7 +1284,7 @@ const buildCases=()=>{const o=(S&&S.order)||[0,1,2,3,4,5],v=(S&&S.var)||[0,0,0,0
 let S=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({seed:Math.floor(Math.random()*1e9),name:'',cls:'',no:'',phase:'intro',idx:0,done:null,sp:null,order:(()=>{const a=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return [...a,5]})(),var:[0,1,2,3,4,5].map(()=>Math.random()<.5?0:1),mv:[Math.random()<.5?0:1,Math.random()<.5?0:1],cs:[0,1,2,3,4,5].map(()=>({acc:0,at:null,ded:0,ex:[],cut:[],pick:[],wa:0,wq:0,qw:[[],[]],st:'inv',fb:'',tp:null,pts:null,time:null}))});
+const fresh=()=>({seed:Math.floor(Math.random()*1e9),name:'',cls:'',no:'',phase:'intro',idx:0,done:null,sp:null,order:(()=>{const a=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return [...a,5]})(),var:[0,1,2,3,4,5].map(()=>Math.random()<.5?0:1),mv:[Math.random()<.5?0:1,Math.random()<.5?0:1],cs:[0,1,2,3,4,5].map(()=>({acc:0,at:null,ded:0,ex:[],cut:[],pick:[],wa:0,wq:0,qw:[[],[]],st:'inv',fb:'',tp:null,pts:null,time:null})),lab:{done:{}}});
 const OL='กขคง';
 const hsh=s=>{let x=2166136261;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
 const perm=(n,key,seed)=>{let s=hsh(String(seed!=null?seed:(S&&S.seed||1))+key)%2147483646+1;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1118,14 +1305,17 @@ $('#lineup').innerHTML=ORDER.map(h=>`<button class="lu" type="button" data-dos="
 
 function render(){
   buildCases();prep();
+  if(!S.lab)S.lab={done:{}};
   const intro=S.phase==='intro';
   $('#intro').hidden=!intro;$('#play').hidden=intro;
+  document.body.classList.toggle('labmode',S.phase==='lab');
   $('#dosfab').hidden=!['case','pick','sp'].includes(S.phase);
-  if(S.phase==='case')renderCase();else if(S.phase==='pick')renderPick();else if(S.phase==='sp')renderSp();else if(S.phase==='final')renderFinal();
+  if(S.phase==='hall')renderHall();else if(S.phase==='lab')renderLab();
+  else if(S.phase==='case')renderCase();else if(S.phase==='pick')renderPick();else if(S.phase==='sp')renderSp();else if(S.phase==='final')renderFinal();
 }
 
 const hudHTML=(k,wait)=>{const C=CASES[k];return `<div class="hud"><div class="wrap hudin">
-    <div class="hcase"><span class="cnum">คดีที่ ${k+1} · ปิดแล้ว ${nClosed()} จาก ${CASES.length}<button class="quit" data-quit>ออกจากภารกิจ</button></span><b class="disp">${C.title}</b></div>
+    <div class="hcase"><span class="cnum">คดีที่ ${k+1} · ปิดแล้ว ${nClosed()} จาก ${CASES.length}<button class="quit" data-hall>← ห้องโถง</button></span><b class="disp">${C.title}</b></div>
     <div class="hstat"><div class="clock ${wait?'bwait':''}" id="clock"><span>เวลา</span><b id="tm">0:00</b></div>
     <div class="meter"><span class="ml">คะแนนคดีนี้ <b id="pt">${C.P}</b> / ${C.P}</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div>
   </div></div>`};
@@ -1274,7 +1464,509 @@ function renderFinal(){
   </tbody><tfoot><tr><td colspan="2">รวม</td><td class="n">${fmt(tt)}</td><td class="n">${er}</td><td class="n">${dd?'−'+dd:'0'}</td><td class="n">${tot} / ${maxP()}</td></tr></tfoot></table></div>
   ${spReportHTML()}<p class="tip">แคปหน้าจอนี้ส่งครู</p></section>
   <section class="paper recap"><h2>สรุปแฟ้มผู้ต้องสงสัยทั้ง 5</h2><div class="rc">${ORDER.map(h=>`<div style="--c:${H[h].col}">${pic(h)}<b>${H[h].name}</b><p><b>สร้างที่:</b> ${H[h].home.split(' · ')[0]}</p><p>${H[h].key}</p></div>`).join('')}</div></section>
-  <div class="again"><button class="btn light" id="again">เริ่มเล่นใหม่</button></div></div>`;
+  <div class="again"><button class="btn light" data-hall>กลับห้องโถง</button></div></div>`;
+}
+
+/* ===== ห้องโถง: จุดกลางระหว่างปีกห้องทดลอง (ไม่จับเวลา) กับปีกสำนักงานคดี (จับเวลา มีคะแนน) =====
+   S.phase 'hall' | 'lab' | เฟสของคดีเดิม · S.cw = เฟสล่าสุดของปีกคดี ใช้พากลับไปจุดเดิม · S.lab.done[h] = ผ่านห้องทดลองของฮอร์โมน h แล้ว */
+const LABS=[
+  {h:'aux',t:'ต้นกล้าไล่แสง',d:'ทดลองตามดาร์วิน บอยเซน-เยนเซน เวนต์ ทิมันน์และสกูก แล้วส่องเซลล์ด้านสว่างกับด้านมืด',q:'ทำไมต้นกล้าริมหน้าต่างจึงเอนเข้าหาแสง และทำไมตาข้างจึงไม่แตกกิ่งขณะที่ต้นยังมียอด'},
+  {h:'ga',t:'ข้าวสูงชะลูดกับเมล็ดงอก',d:'ทดลองกับน้ำเลี้ยงเชื้อรา ต้นถั่วแคระ และเมล็ดบาร์เลย์ผ่าครึ่ง',q:'จิบเบอเรลลินทำให้ส่วนไหนยืด และช่วยให้เมล็ดงอกได้อย่างไร'},
+  {h:'cyt',t:'ห้องเพาะเลี้ยงเนื้อเยื่อ',d:'ปรับสัดส่วนออกซินกับไซโทไคนินในอาหารวุ้น แล้วดูว่าได้ยอดหรือราก',q:'ไซโทไคนินทำงานร่วมกับออกซินอย่างไร'},
+  {h:'aba',t:'ผู้คุมยามแล้ง',d:'ส่องปากใบใต้กล้องจุลทรรศน์ เทียบใบที่ได้น้ำกับใบที่ขาดน้ำ',q:'พืชใช้กรดแอบไซซิกเอาตัวรอดจากความแล้งอย่างไร'},
+  {h:'eth',t:'แก๊สล่องหน',d:'บ่มกล้วยดิบในถุงแบบต่าง ๆ แล้วดูว่าอะไรเร่งให้สุก',q:'อะไรเร่งให้ผลไม้สุก และทำไมส่งผลข้ามไปถึงผลอื่นได้'}];
+const labDone=()=>LABS.filter(L=>S.lab&&S.lab.done&&S.lab.done[L.h]).length;
+const ICO_LAB=`<svg class="ico" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#d9f2ed"/><path d="M32 14h16M34 14v20L20 58a6 6 0 0 0 5 9h30a6 6 0 0 0 5-9L46 34V14" fill="#fff" stroke="#0b5f58" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 50h28l6 10a4 4 0 0 1-3.5 5.5h-33A4 4 0 0 1 20 60z" fill="#2bb3a3"/><circle cx="34" cy="57" r="3" fill="#fff" opacity=".8"/><circle cx="44" cy="54" r="2" fill="#fff" opacity=".8"/><path d="M54 24c4-6 10-6 14-3-3 5-9 6-14 3z" fill="#6ab04c" stroke="#3f7d20" stroke-width="1.2"/><path d="M54 24c-1 4-1 8 0 12" stroke="#3f7d20" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const ICO_CASE=`<svg class="ico" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#f3e6c0"/><path d="M14 24h18l5 6h29v34H14z" fill="#e2bd6b" stroke="#6b4f16" stroke-width="3" stroke-linejoin="round"/><path d="M14 34h52v30H14z" fill="#f0d48f" stroke="#6b4f16" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="47" r="11" fill="#fff" fill-opacity=".7" stroke="#1c2320" stroke-width="4"/><path d="M54 55l10 10" stroke="#1c2320" stroke-width="6" stroke-linecap="round"/></svg>`;
+const busy=()=>{if(S.phase==='case'){const c=S.cs[S.idx];return !!(c&&c.go&&c.st!=='closed')}if(S.phase==='sp')return !!(S.sp&&S.sp.st!=='done');return false};
+function goHall(){
+  cov();
+  if(S.phase==='case'&&S.cs[S.idx]&&S.cs[S.idx].st==='closed'){S.q=S.q.filter(x=>x!==S.idx);if(S.q.length)S.idx=S.q[0];S.cw=S.q.length?'case':'pick'}
+  else if(['case','pick','sp','final'].includes(S.phase))S.cw=S.phase;
+  S.phase='hall';save();render();window.scrollTo(0,0);
+}
+const caseStatus=()=>{const n=nClosed(),N=CASES.length,cw=S.cw||'case';
+  if(cw==='final')return {s:'ส่งรายงานแล้ว ครบทุกคดี',b:'ดูรายงานผลการสืบสวน'};
+  if(cw==='sp')return {s:'ภารกิจพิเศษเสร็จแล้ว',b:'ไปดูผลภารกิจพิเศษ'};
+  if(cw==='pick')return {s:`ปิดครบ ${N} คดีแล้ว เหลือภารกิจพิเศษ`,b:'ไปเลือกภารกิจพิเศษ'};
+  return S.cs.some(c=>c.go)?{s:`ปิดแล้ว ${n} จาก ${N} คดี`,b:'สืบสวนต่อ'}:{s:`ยังไม่ได้เริ่ม · มี ${N} คดีรออยู่`,b:'เข้าสำนักงานคดี'}};
+function renderHall(){
+  const N=CASES.length,cs=caseStatus(),ld=labDone(),any=S.cs.some(c=>c.go)||(S.cw&&S.cw!=='case');
+  $('#play').innerHTML=`<div class="wrap hall">
+  <header class="hhd"><small>สำนักงานนักสืบพฤกษา · ห้องโถง</small><h1>สวัสดี${S.mode==='team'?'ทีม':'นักสืบ'} ${esc(S.name)}</h1>
+    <p>เลือกประตูที่จะเข้า ห้องทดลองไว้ค้นพบเองว่าฮอร์โมนแต่ละตัวทำอะไร ส่วนสำนักงานคดีไว้ใช้ความรู้นั้นไขคดี กลับมาที่ห้องโถงนี้ได้ทุกเมื่อด้วยปุ่ม “← ห้องโถง” มุมบนซ้าย</p></header>
+  <div class="doors">
+    <section class="door dlab">${ICO_LAB}<h2>ห้องทดลอง</h2>
+      <p>ลงมือทดลองกับพืช แล้วสรุปเองว่าฮอร์โมนแต่ละตัวสร้างที่ไหนและทำงานอย่างไร</p>
+      <ul class="dtags"><li>ไม่จับเวลา</li><li>ไม่มีคะแนน</li><li>ทดลองซ้ำได้</li></ul>
+      <div class="dprog"><span>ผ่านแล้ว ${ld} จาก ${LABS.length} ห้อง</span><span class="pips">${LABS.map(L=>`<i class="${S.lab.done[L.h]?'on':''}" style="--c:${H[L.h].col}" title="${H[L.h].name}"></i>`).join('')}</span></div>
+      <button class="btn big" data-go="lab">เข้าห้องทดลอง</button></section>
+    <section class="door dcase">${ICO_CASE}<h2>สำนักงานคดี</h2>
+      <p>ใช้ความรู้เรื่องฮอร์โมนไขคดีประหลาด ${N} คดี แล้วชิงโบนัสในภารกิจพิเศษ</p>
+      <ul class="dtags"><li>จับเวลา</li><li>มีคะแนน</li><li>รายงานผลส่งครู</li></ul>
+      <div class="dprog"><span>${cs.s}</span><span class="pips">${CASES.map((_,i)=>`<i class="${S.cs[i].st==='closed'?'on':''}"></i>`).join('')}</span></div>
+      <button class="btn big" data-go="case">${cs.b}</button></section>
+  </div>
+  <div class="hfoot">${any?'<button class="btn sec" data-crst>เริ่มสำนักงานคดีใหม่</button>':''}<button class="btn sec" data-bye>เปลี่ยนผู้เล่น</button></div>
+  </div>`;
+}
+/* ===== ห้องทดลองที่ 1 ออกซิน =====
+   ชุดการทดลอง (st) → วิธีทำ (tr) · b = ความโค้งไปทางขวา 0–1 (ด้านขวาคือด้านแสง หรือด้านตรงข้ามวุ้นในการทดลองของเวนต์) · g = การยืดยาว 0–1 · L = การแตกกิ่งของตาข้าง 0–1
+   ตัวเลขเป็นข้อมูลจำลอง แนวโน้มตรงกับการทดลองของดาร์วิน บอยเซน-เยนเซน เวนต์ การข่มของตายอด และการยืดตัวของเซลล์ด้านมืด
+   (ชุดส่องเซลล์: ความยาวเฉลี่ยสองด้านของต้นที่ได้รับแสงด้านเดียว ≈ ชุดควบคุม เพราะออกซินแค่ย้ายข้าง ไม่ได้เพิ่มขึ้น) */
+const AXL={st:[
+  {k:'d',n:'ดาร์วิน',who:'ดาร์วิน',t:'ครอบปลายยอด',env:'light',
+   pq:'ต้นกล้าใช้ส่วนไหนรับรู้แสง จึงโค้งเข้าหาแสงได้',
+   pd:'ตัดปลายยอดออก หรือปิดบางส่วนของต้นพืชเพื่อไม่ให้ได้รับแสง (ปลายยอด หรือโคน) แล้วดูว่าต้นยังโค้งเข้าหาแสงหรือไม่ และครอบปลายยอดด้วยหมวกใสไว้เทียบ ว่าตัวหมวกเองมีผลหรือไม่',set:'ต้นกล้าหญ้าได้รับแสงจากด้านขวาเพียงด้านเดียว นาน 2 วัน',
+   tr:[{id:'d0',l:'ไม่ทำอะไร (ชุดควบคุม)',b:.8,g:1},
+       {id:'d1',l:'ตัดปลายยอดออก',b:0,g:.15,cut:1},
+       {id:'d2',l:'ครอบปลายยอดด้วยหมวกทึบแสง',b:0,g:.9,cap:'dark'},
+       {id:'d3',l:'ครอบปลายยอดด้วยหมวกใส',b:.8,g:1,cap:'clear'},
+       {id:'d4',l:'สวมปลอกทึบแสงที่โคน เปิดปลายยอดไว้',b:.8,g:1,sleeve:1}]},
+  {k:'b',n:'บอยเซน-เยนเซน',who:'บอยเซน-เยนเซน',t:'วุ้นกับแผ่นไมกา',env:'light',
+   pq:'สิ่งที่ปลายยอดส่งลงมาทำให้ต้นโค้ง เป็นสารเคมีหรือไม่ และเคลื่อนลงมาทางด้านไหน',
+   pd:'คั่นปลายยอดกับต้นด้วยแผ่นวุ้น (สารผ่านได้) หรือแผ่นไมกา (สารผ่านไม่ได้) ทั้งแผ่นหรือครึ่งด้าน แล้วดูว่าต้นยังโค้งหรือไม่',set:'ต้นกล้าได้รับแสงจากด้านขวาเพียงด้านเดียว นาน 2 วัน · วุ้นให้สารเคมีซึมผ่านได้ ส่วนแผ่นไมกา (แร่แผ่นบาง) กันไม่ให้สารใดผ่าน',
+   tr:[{id:'b1',l:'ตัดปลายยอด คั่นด้วยแผ่นวุ้น แล้ววางปลายยอดกลับ',b:.7,g:.9,mid:'agar'},
+       {id:'b2',l:'ตัดปลายยอด คั่นด้วยแผ่นไมกา แล้ววางปลายยอดกลับ',b:0,g:.2,mid:'mica'},
+       {id:'b3',l:'สอดแผ่นไมกาใต้ปลายยอด ครึ่งด้านที่ได้รับแสง',b:.7,g:.9,half:'R'},
+       {id:'b4',l:'สอดแผ่นไมกาใต้ปลายยอด ครึ่งด้านที่ไม่ได้รับแสง',b:0,g:.5,half:'L'}]},
+  {k:'w',n:'เวนต์',who:'เวนต์',t:'วุ้นจากปลายยอด',env:'dark',
+   pq:'ถ้าเก็บสารจากปลายยอดไว้ในวุ้น สารนั้นทำให้ต้นโค้งได้เองแม้ไม่มีแสงหรือไม่ และปริมาณสารมีผลต่อการโค้งอย่างไร',
+   pd:'ทำในห้องมืด นำวุ้นที่สะสมสารจากปลายยอดไปวางบนต้นที่ตัดยอดออก เปลี่ยนปริมาณสารในวุ้น และตำแหน่งที่วาง',
+   set:'เวนต์ตัดปลายยอดมาวางบนก้อนวุ้น 2 ชั่วโมง สารในปลายยอดจะเคลื่อนลงมาสะสมในวุ้น <b>ยิ่งวางปลายยอดหลายอัน วุ้นยิ่งสะสมสารได้มาก</b> (ดูภาพ “เตรียมวุ้น” มุมขวาบน) · จากนั้นวางวุ้นบนต้นที่ตัดยอดออก แล้ววัดมุมโค้งเมื่อผ่านไป 2 ชั่วโมง',
+   tr:[{id:'w0',l:'วุ้นเปล่า (ไม่เคยวางปลายยอด) วางเยื้องไปด้านซ้าย',b:0,g:.1,ag:{x:'L',n:0}},
+       {id:'w1',l:'วุ้นที่เคยวางปลายยอด 1 อัน (วุ้นสะสมสารได้น้อย) วางเยื้องไปด้านซ้าย',b:.4,g:.5,ag:{x:'L',n:1}},
+       {id:'w3',l:'วุ้นที่เคยวางปลายยอด 3 อัน (วุ้นสะสมสารได้มากกว่า) วางเยื้องไปด้านซ้าย',b:.85,g:.7,ag:{x:'L',n:3}},
+       {id:'wc',l:'วุ้นที่เคยวางปลายยอด 1 อัน วางตรงกลางพอดี',b:0,g:.75,ag:{x:'C',n:1}}]},
+  {k:'a',n:'ทิมันน์และสกูก',who:'ทิมันน์และสกูก',t:'ตัดยอดต้นถั่ว',env:'plant',
+   pq:'ทำไมตาข้างไม่แตกกิ่งขณะที่ต้นยังมียอด ออกซินจากยอดเป็นตัวยับยั้งหรือไม่',
+   pd:'ตัดยอดออก แล้วป้ายลาโนลินผสมออกซินแทนยอดที่ตัดไป เทียบกับลาโนลินเปล่าที่ไม่มีออกซิน',set:'ต้นถั่วที่มีตาข้าง (ตาที่ซอกใบ) เลี้ยงไว้ 7 วัน · ลาโนลินคือขี้ผึ้งที่ใช้ผสมสาร แล้วป้ายบนต้นพืช',
+   tr:[{id:'a1',l:'ไม่ตัดยอด (ชุดควบคุม)',L:0},
+       {id:'a2',l:'ตัดยอดออก',L:1,cut:1},
+       {id:'a3',l:'ตัดยอด แล้วป้ายลาโนลินผสมออกซินที่รอยตัด',L:0,cut:1,paste:'aux'},
+       {id:'a4',l:'ตัดยอด แล้วป้ายลาโนลินเปล่าที่รอยตัด',L:1,cut:1,paste:'plain'}]},
+  /* ชุดที่ 5: ภาพตัดตามยาวของต้นกล้า ดูเซลล์ยืดยาวขณะต้นโค้ง cl = ความยาวเซลล์เฉลี่ย [ด้านซ้าย, ด้านขวา] หน่วยไมโครเมตร
+     แสงส่องจากด้านขวา (lt) ด้านซ้ายจึงเป็นด้านที่ไม่ได้รับแสง · cap/cut ใช้วาดปลายยอด */
+  {k:'m',n:'ส่องเซลล์',who:'นักวิทยาศาสตร์',t:'เซลล์ด้านสว่าง-ด้านมืด',env:'micro',
+   pq:'เมื่อต้นกล้าโค้งเข้าหาแสง เซลล์ด้านที่ได้รับแสงกับด้านที่ไม่ได้รับแสงต่างกันอย่างไร',
+   pd:'ตัดต้นกล้าตามยาวบริเวณใต้ปลายยอด ส่องด้วยกล้องจุลทรรศน์ แล้ววัดความยาวเซลล์ด้านซ้ายกับด้านขวา เทียบต้นที่ได้รับแสงด้านขวากับต้นที่ได้รับแสงจากด้านบน และกับต้นที่ครอบหรือตัดปลายยอด',
+   set:'ต้นกล้าหญ้าเลี้ยงไว้ 2 วัน แสงส่องจากด้านขวา ยกเว้นชุดควบคุมที่แสงส่องจากด้านบน (ได้รับแสงเท่ากันทั้งสองด้าน) · ด้านซ้ายจึงเป็นด้านที่ไม่ได้รับแสง · ภาพเป็นภาพตัดตามยาวของต้นกล้า ดูว่าเซลล์ด้านไหนยืดยาวกว่า แล้วต้นโค้งไปทางไหน',
+   tr:[{id:'m0',l:'ต้นกล้าที่ได้รับแสงจากด้านบน (ชุดควบคุม)',cl:[58,58],b:0,g:1,lt:'top'},
+       {id:'m1',l:'ต้นกล้าที่ได้รับแสงด้านขวา',cl:[72,46],b:.8,g:1,lt:1},
+       {id:'m2',l:'ต้นกล้าที่ได้รับแสงด้านขวา แต่ครอบปลายยอดด้วยหมวกทึบแสง',cl:[62,60],b:0,g:.9,lt:1,cap:'dark'},
+       {id:'m3',l:'ต้นกล้าที่ได้รับแสงด้านขวา แต่ตัดปลายยอดออก',cl:[42,42],b:0,g:.15,lt:1,cut:1}]}],
+ /* ข้อสรุปท้ายแต่ละชุด (s = ชุดการทดลอง) ตอบปัญหาที่นักวิทยาศาสตร์ชุดนั้นตั้ง หลักฐานให้เลือกเฉพาะวิธีทำในชุดนั้น
+    ev = วิธีทำที่เกี่ยวกับข้อนี้ · pr = คู่เปรียบเทียบที่ต่างกันแค่สิ่งเดียวและยืนยันข้อนี้ได้ (ต้องมีอย่างน้อย 1 คู่)
+    ข้อ s:'f' คือข้อสรุปรวมท้ายห้อง ไขปริศนาของห้อง เปิดเมื่อสรุปชุดที่ 1, 2, 3 และ 5 ครบ เลือกคำอธิบายอย่างเดียว ไม่ติ๊กหลักฐาน */
+ q:[
+  {id:'d',s:'d',c:'ปลายยอดเป็นส่วนที่รับรู้แสง',q:'ส่วนไหนของต้นกล้าที่รับรู้ทิศทางของแสง และควบคุมการโค้ง',a:0,
+   o:[['ปลายยอดของต้นกล้า',''],['โคนต้นของต้นกล้า','ลองดูชุดที่สวมปลอกทึบแสงที่โคน โคนมืดแต่ต้นยังโค้งได้'],['ทุกส่วนของต้นกล้า','ลองเทียบชุดที่ครอบเฉพาะปลายยอด กับชุดที่ปิดเฉพาะโคน ผลไม่เหมือนกัน'],['รากของต้นกล้า','รากอยู่ในดิน ไม่ได้รับแสง และไม่มีชุดไหนทดลองกับราก']],
+   /* ไม่นับคู่ ไม่ทำอะไร–หมวกทึบ เพราะต่างกันทั้งตัวหมวกและแสง ต้องใช้หมวกใสเป็นตัวเทียบ */
+   pr:[['d0','d1'],['d2','d3'],['d2','d4']],ev:['d0','d1','d2','d3','d4'],hint:'เทียบชุดที่ต่างกันแค่สิ่งเดียว เช่น ตัดปลายยอดกับไม่ทำอะไร หรือหมวกทึบกับหมวกใส (หมวกทึบกับไม่ทำอะไรยังบอกไม่ได้ว่าผลมาจากแสงหรือจากตัวหมวก)',
+   why:'ตัดปลายยอดหรือครอบด้วยหมวกทึบ ต้นไม่โค้ง แต่ครอบด้วยหมวกใสหรือปิดเฉพาะโคน ต้นยังโค้ง แสดงว่าปลายยอดเป็นส่วนที่รับรู้แสง'},
+  {id:'d2',s:'d',c:'โคนต้นไม่ได้รับรู้แสง เพราะปิดโคนแล้วต้นยังโค้ง',q:'ทำไมจึงสรุปได้ว่าโคนต้นไม่ใช่ส่วนที่รับรู้แสง',a:0,
+   o:[['เพราะปิดแสงที่โคนแล้ว ต้นยังโค้งเข้าหาแสงได้เหมือนชุดควบคุม',''],['เพราะปิดแสงที่โคนแล้ว ต้นตั้งตรงไม่โค้งเหมือนชุดที่ครอบปลายยอด','ดูผลอีกครั้ง ชุดที่สวมปลอกทึบแสงที่โคน ต้นยังโค้งเข้าหาแสง'],['เพราะโคนต้นอยู่ใกล้ดิน จึงได้รับแสงน้อยกว่าส่วนอื่นอยู่แล้ว','ทุกชุดได้รับแสงจากด้านข้างเท่ากัน ข้อสรุปต้องมาจากผลการทดลอง ลองดูชุดที่ปิดแสงเฉพาะโคน'],['เพราะแสงที่ส่องถึงโคนต้น ทำลายเซลล์จนรับรู้แสงไม่ได้','ชุดที่โคนได้รับแสงตามปกติ ต้นก็ยังยาวขึ้นและโค้งได้ ไม่มีผลใดแสดงว่าเซลล์ถูกทำลาย']],
+   pr:[['d0','d4'],['d2','d4']],ev:['d0','d2','d4'],hint:'เทียบชุดที่ปิดแสงเฉพาะโคน กับชุดควบคุม หรือกับชุดที่ปิดแสงเฉพาะปลายยอด',
+   why:'สวมปลอกทึบแสงที่โคน โคนไม่ได้รับแสง แต่ต้นยังโค้งเข้าหาแสงเหมือนชุดควบคุม ส่วนครอบปลายยอดด้วยหมวกทึบแล้วต้นไม่โค้ง แสดงว่าโคนต้นไม่ได้รับรู้แสง ส่วนที่รับรู้แสงคือปลายยอด'},
+  {id:'b1',s:'b',c:'ปลายยอดส่งสารเคมีลงมา ซึมผ่านวุ้นได้ แต่ผ่านไมกาไม่ได้',q:'ปลายยอดส่งอะไรลงมาทำให้ต้นโค้ง',a:0,
+   o:[['สารเคมีที่ซึมผ่านวุ้นได้ แต่ผ่านแผ่นไมกาไม่ได้',''],['สัญญาณที่ส่งต่อได้เฉพาะเมื่อเซลล์ต่อกันโดยตรง','ชุดที่คั่นด้วยวุ้น เซลล์ไม่ได้ต่อกันเลย แต่ต้นยังโค้ง'],['แสงที่ส่องผ่านปลายยอด แล้วทะลุเนื้อเยื่อลงไป','แผ่นไมกาเป็นแผ่นบางใส แสงผ่านได้ แต่คั่นด้วยไมกาแล้วต้นไม่โค้ง'],['ไม่ได้ส่งอะไรลงมา ส่วนล่างของต้นโค้งได้เอง','คั่นด้วยไมกาแล้วต้นไม่โค้ง แปลว่าต้นต้องได้รับบางอย่างจากปลายยอด']],
+   pr:[['b1','b2']],ev:['b1','b2'],hint:'เทียบชุดที่คั่นทั้งแผ่น ด้วยวุ้นกับด้วยไมกา',
+   why:'คั่นด้วยวุ้นแล้วยังโค้ง คั่นด้วยไมกาแล้วไม่โค้ง แสดงว่าปลายยอดส่งสารเคมีลงมา สารนี้ซึมผ่านวุ้นได้ แต่ผ่านไมกาไม่ได้'},
+  {id:'b2',s:'b',c:'สารเคลื่อนลงมาทางด้านที่ไม่ได้รับแสง',q:'เมื่อได้รับแสงด้านเดียว สารจากปลายยอดเคลื่อนลงมาทางด้านไหน',a:0,
+   o:[['ลงมาทางด้านที่ไม่ได้รับแสง (ด้านมืด)',''],['ลงมาทางด้านที่ได้รับแสง (ด้านสว่าง)','กั้นด้านที่ได้รับแสงแล้วต้นยังโค้ง แปลว่าสารไม่จำเป็นต้องลงทางด้านนั้น'],['ลงมาเท่า ๆ กันทั้งด้านมืดและด้านสว่าง','ถ้าลงเท่ากัน กั้นด้านไหนก็ควรได้ผลเหมือนกัน แต่ผลสองชุดนี้ต่างกัน'],['ไม่เคลื่อนลงมา ค้างอยู่ที่ปลายยอดตลอด','ถ้าสารค้างที่ปลายยอด การกั้นใต้ปลายยอดจะไม่มีผลเลย']],
+   pr:[['b3','b4']],ev:['b3','b4'],hint:'เทียบชุดที่สอดแผ่นไมกาครึ่งด้าน ด้านสว่างกับด้านมืด',
+   why:'กั้นด้านสว่างแล้วต้นยังโค้ง แต่กั้นด้านมืดแล้วไม่โค้ง แสดงว่าสารจากปลายยอดเคลื่อนลงมาทางด้านที่ไม่ได้รับแสง'},
+  {id:'w1',s:'w',c:'สารในวุ้นทำให้ต้นโค้งได้แม้ในที่มืด ด้านที่ได้รับสารยืดยาวกว่า',q:'สารจากปลายยอดที่สะสมในวุ้น ทำให้ต้นที่ตัดยอดออกโค้งได้หรือไม่ แม้อยู่ในที่มืด',a:0,
+   o:[['ได้ ต้นโค้งออกจากด้านที่วางวุ้น เพราะด้านที่ได้รับสารยืดยาวกว่า',''],['ไม่ได้ ต้นตั้งตรง เพราะต้องมีแสงส่องด้านเดียวต้นจึงจะโค้ง','ทั้งชุดทำในห้องมืด แต่วุ้นที่เคยวางปลายยอดยังทำให้ต้นโค้ง'],['ได้ ต้นโค้งเข้าหาด้านที่วางวุ้น เพราะด้านที่ได้รับสารหดสั้นลง','ดูทิศทางอีกครั้ง ต้นโค้งไปทางขวา ออกจากด้านที่วางวุ้น'],['ได้ แม้เป็นวุ้นเปล่าก็โค้ง เพราะน้ำในวุ้นทำให้ด้านนั้นยืดยาว','วุ้นเปล่าวางเยื้องข้างแล้วต้นตั้งตรง ไม่โค้ง']],
+   pr:[['w0','w1'],['w0','w3'],['w1','wc']],ev:['w0','w1','w3','wc'],hint:'เทียบวุ้นเปล่ากับวุ้นที่เคยวางปลายยอด หรือวางเยื้องข้างกับวางตรงกลาง',
+   why:'วุ้นเปล่าไม่ทำให้ต้นโค้ง แต่วุ้นที่สะสมสารจากปลายยอดทำให้ต้นโค้งได้แม้ในที่มืด ส่วนวางตรงกลางต้นยืดตรง แสดงว่าด้านที่ได้รับสารยืดยาวกว่า ต้นจึงโค้งออกจากด้านนั้น'},
+  {id:'w2',s:'w',c:'ยิ่งสารมาก ต้นยิ่งโค้งมาก',q:'ปริมาณสารในวุ้นมีผลต่อการโค้งอย่างไร',a:0,
+   o:[['ยิ่งสารในวุ้นมาก ต้นยิ่งโค้งมาก',''],['ยิ่งสารในวุ้นมาก ต้นยิ่งโค้งน้อย','ดูมุมโค้งในสมุดแล็บ วุ้นจาก 3 ปลายยอดโค้งมากกว่าวุ้นจาก 1 ปลายยอด'],['สารในวุ้นมากหรือน้อย ต้นโค้งเท่ากัน','มุมโค้งของสองชุดนี้ไม่เท่ากัน ลองเทียบตัวเลของศา'],['ต้องวางวุ้นหลายก้อน ต้นจึงจะโค้งได้','ทุกวิธีวางวุ้นก้อนเดียวเท่ากัน ต่างกันแค่วุ้นเคยวางปลายยอดกี่อัน']],
+   pr:[['w1','w3']],ev:['w1','w3'],hint:'เทียบมุมโค้งของวุ้นจาก 1 ปลายยอด กับวุ้นจาก 3 ปลายยอด',
+   why:'วุ้นจาก 3 ปลายยอดสะสมสารได้มากกว่า ต้นโค้งประมาณ 38 องศา มากกว่าวุ้นจาก 1 ปลายยอดที่โค้งประมาณ 18 องศา แสดงว่ายิ่งมีสารมาก ต้นยิ่งโค้งมาก'},
+  {id:'a',s:'a',q:'ออกซินที่สร้างจากตายอดเกี่ยวข้องกับตาข้างอย่างไร',a:0,
+   o:[['ยับยั้งไม่ให้ตาข้างเจริญ ตัดยอดออกตาข้างจึงแตกกิ่ง',''],['กระตุ้นให้ตาข้างเจริญ ต้นที่ยังมียอดจึงแตกกิ่งได้เร็ว','ต้นที่ยังมียอด ซึ่งมีออกซินจากยอดลงมา ตาข้างกลับไม่แตก'],['ไม่เกี่ยวกัน ตาข้างแตกกิ่งเพราะต้นได้แผลจากการตัดยอด','ชุดที่ตัดยอดแล้วป้ายออกซินก็มีแผลเหมือนกัน แต่ตาข้างไม่แตก'],['ทำให้ตาข้างแห้งตาย ต้นจึงต้องสร้างตาข้างขึ้นมาใหม่','ตาข้างยังอยู่ พอตัดยอดออกก็แตกกิ่งได้']],
+   /* ไม่นับคู่ ตัดยอด–ตัดยอด+ป้ายออกซิน เพราะต่างกันทั้งลาโนลินและออกซิน ต้องใช้ลาโนลินเปล่าเป็นตัวเทียบ */
+   pr:[['a3','a4']],ev:['a1','a2','a3','a4'],hint:'เทียบชุดที่ป้ายลาโนลินผสมออกซิน กับชุดที่ป้ายลาโนลินเปล่า ซึ่งต่างกันแค่มีออกซินหรือไม่ (ถ้าเทียบกับชุดที่ตัดยอดเฉย ๆ จะต่างกันทั้งลาโนลินและออกซิน)',
+   why:'ตัดยอดแล้วตาข้างแตก แต่ถ้าป้ายออกซินแทนยอดที่ตัดไป ตาข้างไม่แตก ส่วนลาโนลินเปล่าไม่มีผล แสดงว่าออกซินจากตายอดยับยั้งตาข้าง เรียกว่า การข่มของตายอด'},
+  {id:'m1',s:'m',c:'ด้านที่ไม่ได้รับแสงเซลล์ยืดยาวกว่าด้านที่ได้รับแสง ต้นจึงโค้งเข้าหาแสง',q:'เมื่อได้รับแสงด้านเดียว เซลล์ด้านไหนยืดยาวกว่า และทำให้ต้นโค้งอย่างไร',a:0,
+   o:[['เซลล์ด้านที่ไม่ได้รับแสงยืดยาวกว่า ต้นจึงโค้งเข้าหาแสง',''],['เซลล์ด้านที่ได้รับแสงยืดยาวกว่า ต้นจึงโค้งเข้าหาแสงได้','ดูความยาวเซลล์อีกครั้ง ด้านขวาที่ได้รับแสงสั้นกว่า และถ้าด้านสว่างยาวกว่า ต้นจะโค้งหนีแสง'],['ด้านที่ไม่ได้รับแสงมีจำนวนเซลล์มากกว่า ต้นจึงโค้ง','นับเซลล์ในภาพ สองด้านมีจำนวนชั้นของเซลล์เท่ากัน ต่างกันที่ความยาวของแต่ละเซลล์'],['เซลล์สองด้านยาวเท่ากัน ต้นโค้งเพราะปลายยอดหนัก','ต้นที่ได้รับแสงด้านเดียว เซลล์สองด้านยาวไม่เท่ากัน ลองเทียบกับชุดควบคุมที่ได้รับแสงจากด้านบน']],
+   pr:[['m0','m1']],ev:['m0','m1'],
+   /* dv = ข้อมูลความยาวเซลล์ให้เลือกเป็นหลักฐานขั้นที่ 2: [ข้อความ, g = กลุ่มที่ต้องเลือกอย่างน้อย 1 ข้อ หรือ 'x' = ข้อมูลผิดหรือไม่เกี่ยว, คำใบ้เมื่อเลือกผิด] */
+   dv:[['ต้นที่ได้รับแสงด้านขวา เซลล์ด้านซ้าย (ไม่ได้รับแสง) ยาว 72 µm มากกว่าด้านขวา (ได้รับแสง) ที่ยาว 46 µm','A'],
+       ['ต้นที่ได้รับแสงจากด้านบน เซลล์สองด้านยาวเท่ากัน 58 µm ต้นตั้งตรง','B'],
+       ['ต้นที่ได้รับแสงด้านขวา เซลล์ด้านขวา (ได้รับแสง) ยาวกว่าด้านซ้าย','x','ดูตัวเลขอีกครั้ง ด้านขวายาว 46 µm สั้นกว่าด้านซ้ายที่ยาว 72 µm'],
+       ['ต้นที่ได้รับแสงด้านขวา ด้านซ้ายมีจำนวนเซลล์มากกว่าด้านขวา','x','นับชั้นเซลล์ในภาพ สองด้านมีจำนวนเท่ากัน ต่างกันที่ความยาวของแต่ละเซลล์'],
+       ['ต้นที่ตัดปลายยอดออก เซลล์สองด้านยาวเท่ากัน 42 µm','x','ข้อมูลนี้ถูก แต่เป็นของต้นที่ตัดปลายยอด ไม่ใช่วิธีที่ใช้เทียบในข้อนี้']],hint:'เทียบต้นที่ได้รับแสงด้านขวา กับชุดควบคุมที่ได้รับแสงจากด้านบน ซึ่งต่างกันแค่ทิศทางของแสง',
+   why:'ได้รับแสงเหมือนกัน ต่างกันแค่ทิศทาง ต้นที่แสงส่องจากด้านบน เซลล์สองด้านยาวเท่ากัน ต้นตั้งตรง แต่ต้นที่ได้รับแสงด้านขวา เซลล์ด้านซ้ายที่ไม่ได้รับแสงยาวประมาณ 72 ไมโครเมตร มากกว่าด้านขวาที่ได้รับแสงซึ่งยาวประมาณ 46 ไมโครเมตร ด้านมืดจึงยาวกว่า ต้นจึงโค้งเข้าหาแสง'},
+  {id:'m2',s:'m',c:'ถ้าไม่มีปลายยอดรับรู้แสง เซลล์สองด้านยืดยาวเท่ากัน',q:'ถ้าครอบปลายยอดด้วยหมวกทึบ หรือตัดปลายยอดออก เซลล์สองด้านยังยาวต่างกันไหม และบอกอะไร',a:0,
+   o:[['ยาวเท่ากัน แสดงว่าเซลล์จะยืดไม่เท่ากันได้ ต้องมีปลายยอดรับรู้แสง',''],['ยังยาวต่างกัน แสดงว่าเซลล์รับรู้แสงได้เอง ไม่ต้องอาศัยปลายยอด','ดูความยาวเซลล์อีกครั้ง เมื่อครอบหรือตัดปลายยอด สองด้านยาวพอ ๆ กัน'],['ยาวเท่ากัน แสดงว่าแสงไม่มีผลต่อความยาวของเซลล์ในต้นกล้าเลย','ต้นที่ปลายยอดได้รับแสงด้านเดียว เซลล์สองด้านยาวต่างกัน แสงจึงมีผล แต่ต้องผ่านปลายยอด'],['ด้านที่ได้รับแสงกลับยาวกว่า แสดงว่าปลายยอดยับยั้งการยืดของเซลล์','ไม่มีวิธีไหนที่ด้านขวาซึ่งได้รับแสงยาวกว่าด้านซ้าย']],
+   pr:[['m1','m2'],['m1','m3']],ev:['m1','m2','m3'],
+   dv:[['ต้นที่ได้รับแสงด้านขวาตามปกติ เซลล์ด้านซ้าย 72 µm ยาวกว่าด้านขวา 46 µm','A'],
+       ['ต้นที่ครอบปลายยอดด้วยหมวกทึบ เซลล์สองด้านยาวพอ ๆ กัน (62 กับ 60 µm)','B'],
+       ['ต้นที่ตัดปลายยอดออก เซลล์สองด้านยาวเท่ากัน 42 µm','B'],
+       ['ต้นที่ครอบปลายยอดด้วยหมวกทึบ เซลล์ด้านซ้ายยาวกว่าด้านขวามาก','x','ดูตัวเลขอีกครั้ง 62 กับ 60 µm ต่างกันน้อยมาก ถือว่ายาวพอ ๆ กัน'],
+       ['ต้นที่ได้รับแสงจากด้านบน เซลล์สองด้านยาวเท่ากัน 58 µm','x','ข้อมูลนี้ถูก แต่ชุดควบคุมแสงจากด้านบนไม่ได้ทดสอบเรื่องปลายยอด ไม่ใช่วิธีที่ใช้เทียบในข้อนี้']],hint:'เทียบต้นที่ได้รับแสงด้านขวาตามปกติ กับต้นที่ครอบหรือตัดปลายยอด',
+   why:'ได้รับแสงด้านขวาเหมือนกัน แต่ถ้าครอบปลายยอดด้วยหมวกทึบหรือตัดปลายยอดออก เซลล์สองด้านยาวเท่ากัน ต้นไม่โค้ง แสดงว่าการที่เซลล์ด้านมืดยืดยาวกว่าต้องอาศัยปลายยอดที่รับรู้แสงและสารที่ส่งลงมา'},
+  {id:'f',s:'f',q:'ทำไมต้นกล้าริมหน้าต่างจึงเอนเข้าหาแสง',a:0,
+   /* ตัวเลือกทุกข้อใช้โครงเดียวกันและยาวใกล้เคียงกัน (ส่วนที่รับรู้แสง → ออกซินไปด้านไหน → เซลล์ด้านนั้นเป็นอย่างไร → ต้นเอนทางไหน)
+      ต่างกันแค่จุดเดียว เพื่อไม่ให้เดาจากความยาวของตัวเลือก */
+   o:[['ปลายยอดรับรู้แสง ออกซินเคลื่อนไปด้านที่ไม่ได้รับแสงมากกว่า เซลล์ด้านนั้นยืดยาวกว่า ต้นจึงเอนเข้าหาแสง',''],
+      ['ปลายยอดรับรู้แสง ออกซินเคลื่อนไปด้านที่ได้รับแสงมากกว่า เซลล์ด้านนั้นยืดยาวกว่า ต้นจึงเอนเข้าหาแสง','ถ้าเซลล์ด้านที่ได้รับแสงยืดยาวกว่า ต้นจะเอนหนีแสง ย้อนดูข้อสรุปชุดบอยเซน-เยนเซน สารเคลื่อนลงมาทางด้านที่ไม่ได้รับแสง'],
+      ['ปลายยอดรับรู้แสง ออกซินเคลื่อนไปด้านที่ไม่ได้รับแสงมากกว่า เซลล์ด้านนั้นหดสั้นลง ต้นจึงเอนเข้าหาแสง','ถ้าเซลล์ด้านที่ไม่ได้รับแสงหดสั้นลง ต้นจะเอนหนีแสง ย้อนดูข้อสรุปชุดเวนต์และชุดส่องเซลล์ ด้านที่ได้รับสารยืดยาวขึ้น'],
+      ['โคนต้นรับรู้แสง ออกซินเคลื่อนไปด้านที่ไม่ได้รับแสงมากกว่า เซลล์ด้านนั้นยืดยาวกว่า ต้นจึงเอนเข้าหาแสง','ย้อนดูข้อสรุปชุดดาร์วิน ปิดโคนไม่ให้ได้รับแสงแล้วต้นยังโค้ง ส่วนที่รับรู้แสงคือปลายยอด ไม่ใช่โคนต้น']],
+   why:'ดาร์วินพบว่าปลายยอดรับรู้แสง บอยเซน-เยนเซนพบว่าปลายยอดส่งสารเคมีลงมาทางด้านมืด เวนต์พบว่าด้านที่ได้รับสารยืดยาวกว่า ยิ่งสารมากยิ่งโค้งมาก และเมื่อส่องกล้องก็เห็นว่าเซลล์ด้านมืดยาวกว่าด้านสว่างจริง สารนี้คือออกซิน ต้นกล้าริมหน้าต่างจึงเอนเข้าหาแสง'}]};
+const AXF=['ออกซินสร้างที่ปลายยอด และปลายยอดเป็นส่วนที่รับรู้ทิศทางของแสง','ออกซินเป็นสารเคมีที่เคลื่อนจากปลายยอดลงสู่ด้านล่าง ซึมผ่านวุ้นได้ แต่ผ่านแผ่นไมกาไม่ได้','เมื่อได้รับแสงด้านเดียว ออกซินเคลื่อนไปสะสมด้านที่ไม่ได้รับแสง เซลล์ด้านนั้นยืดยาวมากกว่า ต้นจึงโค้งเข้าหาแสง','ออกซินจากตายอดยับยั้งการเจริญของตาข้าง ตัดยอดออกตาข้างจึงแตกกิ่ง (การข่มของตายอด)'];
+const AX=()=>S.lab.aux||(S.lab.aux={st:0,t:null,p:null,nb:{},last:null,lp:null,qa:{},runs:0,pc:0,tries:0});
+const axP=st=>st.k==='m'?[['to','เซลล์ด้านซ้ายยาวกว่าด้านขวา'],['none','เซลล์สองด้านยาวพอ ๆ กัน'],['away','เซลล์ด้านขวายาวกว่าด้านซ้าย']]:st.k==='a'?[['to','ตาข้างแตกออกเป็นกิ่ง'],['none','ตาข้างไม่แตก']]:st.k==='w'?[['to','โค้งไปทางขวา (ด้านตรงข้ามกับวุ้น)'],['none','ตั้งตรง ไม่โค้ง'],['away','โค้งไปทางซ้าย (ด้านเดียวกับวุ้น)']]:[['to','โค้งเข้าหาแสง'],['none','ตั้งตรง ไม่โค้ง'],['away','โค้งหนีแสง']];
+const axRes=tr=>tr.cl?(tr.cl[0]-tr.cl[1]>12?'to':tr.cl[1]-tr.cl[0]>12?'away':'none'):tr.L!=null?(tr.L>.5?'to':'none'):(tr.b>.1?'to':'none');
+const axLbl=(st,k)=>(axP(st).find(x=>x[0]===k)||['',''])[1];
+const axM=tr=>tr.cl?'เซลล์ด้านซ้ายยาวเฉลี่ย '+tr.cl[0]+' ไมโครเมตร · ด้านขวา '+tr.cl[1]+' ไมโครเมตร':tr.L!=null?(tr.L>.5?'ตาข้างยืดออกเป็นกิ่ง ยาวประมาณ 5 ซม.':'ตาข้างยังเป็นตาเล็ก ๆ เท่าเดิม'):`โค้ง ${Math.round(tr.b*45)} องศา · ยาวขึ้น ${Math.max(1,Math.round(tr.g*12))} มม.`;
+/* เวนต์วัดมุมโค้งหลังวางวุ้นประมาณ 2 ชั่วโมง จึงนับเป็นชั่วโมง ทีละ 0.1 ชั่วโมง ชุดอื่นเลี้ยงไว้ 2 วัน ส่วนต้นถั่ว 7 วัน */
+const axTime=(st,f)=>st.k==='a'?`ผ่านไป ${Math.round(f*7)} วัน`:st.k==='w'?`ผ่านไป ${Math.round(f*20)/10} ชั่วโมง`:`ผ่านไป ${Math.round(f*48)} ชั่วโมง`;
+const axFind=id=>{for(const s of AXL.st){const r=s.tr.find(x=>x.id===id);if(r)return [s,r]}return [null,null]};
+const axName=id=>{const [s,r]=axFind(id);return s?s.n+': '+r.l:id};
+/* ภาพต้นกล้า: โคนอยู่ที่ (110,172) ลำต้นเป็นเส้นโค้งกำลังสอง ปลายยอดหมุนตามทิศของลำต้น */
+/* ชุดเวนต์ (มี ag) วาดให้มุมปลายยอดตรงกับตัวเลขจริง b×45° เพื่อให้วัดด้วยไม้โปรฯ ได้ค่าตรง */
+/* ชุดเวนต์: ลำต้นตรงจากโคนขึ้นมา WS0 หน่วย แล้วโค้งอย่างนุ่มนวลช่วงยาว 2×WK (เส้นโค้งต่อเนื่อง ไม่หักมุม) จากนั้นตรงไปถึงปลายยอด
+   จุดยอดมุม (จุดที่แนวตั้งเดิมกับแนวปลายยอดมาบรรจบ) จึงอยู่กลางช่วงโคนที่ต้นเริ่มโค้ง และมุมระหว่างแนวตั้งเดิมกับแนวปลายยอดเท่ากับมุมโค้งที่รายงาน (b×45°) */
+const WS0=30,WK=15;
+const coleoSVG=(tr,f,nt)=>{const T=tr||{},b=(T.b||0)*f,g=(tr?T.g:0)*f,Ln=70+34*g,th=T.ag?b*Math.PI/4:b*.95,cy=T.ag?172-WS0:172-Ln*.55,tl=T.ag?Ln-WS0:Ln*.45,tx=110+tl*Math.sin(th),ty=cy-tl*Math.cos(th),sp=T.ag?`M110 172V${cy+WK}Q110 ${cy} ${(110+WK*Math.sin(th)).toFixed(2)} ${(cy-WK*Math.cos(th)).toFixed(2)}L${tx.toFixed(1)} ${ty.toFixed(1)}`:`M110 172Q110 ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`,rot=Math.atan2(tx-110,cy-ty)*180/Math.PI;
+  const dome=`<path d="M-7.5 0v-3a7.5 10 0 0 1 15 0v3z" fill="#8fd16a" stroke="#3f7d20" stroke-width="2"/>`,cutS=`<ellipse rx="7.5" ry="2.2" fill="#d8efc4" stroke="#3f7d20" stroke-width="1.5"/>`;
+  let tip;
+  if(T.ag){const x=T.ag.x==='L'?-10:-6,w=T.ag.x==='L'?10:12;tip=cutS+`<rect x="${x}" y="-8" width="${w}" height="8" rx="1.5" fill="${['#f6efcf','#f2cf6b','','#e9a23a'][T.ag.n]}" stroke="#a0782a" stroke-width="1.5"/>`}
+  else if(T.cut)tip=cutS;
+  else if(T.mid){const m=T.mid==='agar';tip=`<rect x="${m?-8:-10}" y="-4" width="${m?16:20}" height="${m?5:3}" fill="${m?'#f2dc8a':'#a9b3ba'}" stroke="${m?'#b49a3c':'#5c666d'}" stroke-width="1.2"/><g transform="translate(0 -4)">${dome}</g>`}
+  else{tip=dome;if(T.half)tip+=`<rect x="${T.half==='R'?0:-12}" y="-1.5" width="12" height="3" fill="#a9b3ba" stroke="#5c666d" stroke-width="1"/>`;
+    if(T.cap)tip+=`<path d="M-9.5 3v-6a9.5 12 0 0 1 19 0v6z" fill="${T.cap==='dark'?'#232a29':'rgba(190,230,255,.55)'}" stroke="${T.cap==='dark'?'#000':'#4f9fc4'}" stroke-width="1.5"/>`}
+  /* ป้ายใช้ | แบ่งบรรทัด (บรรทัดสุดท้ายอยู่ระดับปลายยอด) เพื่อไม่ให้ข้อความยาวล้นขอบภาพ */
+  const lb=T.ag?(T.ag.n?'วุ้นจาก|'+T.ag.n+' ปลายยอด':'วุ้นเปล่า'):T.cut?'รอยตัด':T.mid?(T.mid==='agar'?'แผ่นวุ้น':'แผ่นไมกา'):T.half?'แผ่นไมกา':T.cap?(T.cap==='dark'?'หมวกทึบแสง':'หมวกใส'):'';
+  const tag=(x,y,t)=>{if(!t)return '';const L=t.split('|');x=Math.max(x,70);
+    return `<text text-anchor="end" font-size="12" font-weight="700" fill="${T.ag?'#ffe9a8':'#0b5f58'}" font-family="Sarabun,sans-serif">${L.map((s,i)=>`<tspan x="${x.toFixed(1)}" y="${(y-(L.length-1-i)*14).toFixed(1)}">${s}</tspan>`).join('')}</text>`};
+  return (nt?'':tag(tx-14,ty-2,lb))+(T.sleeve&&!nt?tag(96,152,'ปลอกทึบแสง'):'')+`<path d="${sp}" fill="none" stroke="#3f7d20" stroke-width="15"/><path d="${sp}" fill="none" stroke="#8fd16a" stroke-width="11"/>${T.sleeve?'<rect x="101" y="128" width="18" height="42" rx="3" fill="#232a29"/>':''}<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${rot.toFixed(1)})">${tip}</g>`};
+/* ภาพต้นถั่ว: ตาข้าง 2 ตาที่ซอกใบ ถ้าไม่ถูกข่มจะยืดออกเป็นกิ่ง */
+const plantSVG=(tr,f)=>{const T=tr||{},cut=!!T.cut,L=(T.L||0)*f,top=cut?86:60-14*f;
+  let s=`<path d="M110 172V${top}" stroke="#3f7d20" stroke-width="8"/><path d="M110 172V${top}" stroke="#7cc35a" stroke-width="4.5"/>`;
+  [[146,-1],[118,1]].forEach(([y,d])=>{const lx=110+d*30;
+    s+=`<path d="M110 ${y}q${d*14} -6 ${d*24} -2" stroke="#3f7d20" stroke-width="2" fill="none"/><ellipse cx="${lx}" cy="${y-2}" rx="13" ry="6.5" fill="#6ab04c" stroke="#3f7d20" stroke-width="1.2" transform="rotate(${d*12} ${lx} ${y-2})"/>`;
+    const bx=110+d*5,by=y-6;
+    if(L>.04){const ex=bx+d*34*L*.6,ey=by-34*L*.8;s+=`<path d="M${bx} ${by}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#3f7d20" stroke-width="4"/>`;if(L>.35)s+=`<ellipse cx="${(ex+d*7).toFixed(1)}" cy="${(ey-2).toFixed(1)}" rx="${(8*L).toFixed(1)}" ry="${(4.5*L).toFixed(1)}" fill="#8cc35a" stroke="#3f7d20" stroke-width="1"/>`}
+    s+=`<ellipse cx="${bx}" cy="${by}" rx="3.2" ry="4.2" fill="#a6dc7c" stroke="#3f7d20" stroke-width="1.2"/>`});
+  if(!cut)s+=`<path d="M110 ${top+4}q-12 -10 -20 -4M110 ${top+4}q12 -10 20 -4" stroke="#3f7d20" stroke-width="2" fill="#8cc35a"/><ellipse cx="110" cy="${top}" rx="4" ry="6" fill="#a6dc7c" stroke="#3f7d20" stroke-width="1.5"/>`;
+  else{s+=`<ellipse cx="110" cy="${top}" rx="5" ry="1.8" fill="#d8efc4" stroke="#3f7d20" stroke-width="1.2"/>`;if(T.paste)s+=`<ellipse cx="110" cy="${top-3}" rx="7" ry="4" fill="${T.paste==='aux'?'#f2a12e':'#f4f1e6'}" stroke="${T.paste==='aux'?'#b86b00':'#a9a49a'}" stroke-width="1.2"/>`;
+    s+=`<text x="100" y="${top-6}" text-anchor="end" font-size="12" font-weight="700" fill="#0b5f58" font-family="Sarabun,sans-serif">${T.paste==='aux'?'ลาโนลิน+ออกซิน':T.paste?'ลาโนลินเปล่า':'รอยตัด'}</text>`}
+  return s};
+/* ชุดที่ 5: ภาพตัดตามยาวของต้นกล้าทั้งต้น ด้านละ 2 แถวเซลล์ (ซ้าย = ไม่ได้รับแสง, ขวา = ได้รับแสง)
+   โคนต้น 4 ชั้นเป็นเซลล์ที่โตเต็มที่ ไม่ยืด · เขตยืดตัวใต้ปลายยอด 6 ชั้น เซลล์ยืดตามความยาวจริง cl (ไมโครเมตร)
+   ลำต้นต่อกันทีละชั้น ชั้นไหนด้านซ้ายยาวกว่าด้านขวา ลำต้นจะหมุนไปทางขวา (มุมที่หมุน = ผลต่างความยาว ÷ ความกว้างลำต้น)
+   จึงเห็นว่าด้านที่เซลล์ยืดยาวกว่าทำให้ต้นโค้งไปอีกด้าน */
+const microSVG=(tr,f)=>{const T=tr||{},lt=!!T.lt,dark=!!tr&&!lt,F='font-family="Sarabun,sans-serif"',W=40,txt=dark?'#cfe9e4':'#3d4a48';
+  let s=`<svg viewBox="0 0 220 200" role="img" aria-label="${esc(tr?tr.l:'ภาพตัดตามยาวของต้นกล้า')}"><rect width="220" height="200" rx="8" fill="${dark?'#1f2a29':'#fffdf3'}"/>`;
+  if(T.lt==='top')s+=`<circle cx="110" cy="16" r="16" fill="url(#chSun)"/><circle cx="110" cy="16" r="8" fill="#ffc107" stroke="#f59f00"/>${[84,110,136].map(x=>`<path d="M${x} 30V44" stroke="#f5b400" stroke-width="3" stroke-dasharray="5 4"/><path d="M${x} 52l-5-9h10z" fill="#f5b400"/>`).join('')}<text x="212" y="22" font-size="12" fill="#8a6d00" text-anchor="end" ${F}>แสงจากด้านบน</text>`;
+  else if(lt)s+=`<circle cx="198" cy="34" r="22" fill="url(#chSun)"/><circle cx="198" cy="34" r="10" fill="#ffc107" stroke="#f59f00"/>${[70,96,122].map(y=>`<path d="M212 ${y}H178" stroke="#f5b400" stroke-width="3" stroke-dasharray="6 5"/><path d="M170 ${y}l9-5v10z" fill="#f5b400"/>`).join('')}<text x="212" y="146" font-size="12" text-anchor="end" fill="#8a6d00" ${F}>แสง</text>`;
+  s+=`<text x="8" y="18" font-size="12" font-weight="700" fill="${txt}" ${F}>${dark?'ห้องมืด · ':''}ภาพตัดตามยาว</text>`;
+  s+=`<path d="M72 172h76l-6 24H78z" fill="#b86b3c" stroke="#7a4220" stroke-width="2"/><ellipse cx="110" cy="172" rx="38" ry="5" fill="#5b3a22"/>`;
+  const cl=T.cl||[40,40],h=v=>6+(v-40)*.14*f,rows=[...Array(4)].map(()=>[8,8]).concat([...Array(6)].map(()=>[h(cl[0]),h(cl[1])]));
+  const R=a=>[Math.cos(a),Math.sin(a)],D=a=>[Math.sin(a),-Math.cos(a)],P=(p,a,u)=>{const r=R(a);return [p[0]+r[0]*u*W,p[1]+r[1]*u*W]},U=[-.5,-.25,0,.25,.5];
+  let p=[110,170],th=0,cells='',edgeL=[],edgeR=[];
+  rows.forEach(([hl,hr],i)=>{const dt=(hl-hr)/W,tm=th+dt/2,d=D(tm),q=[p[0]+d[0]*(hl+hr)/2,p[1]+d[1]*(hl+hr)/2],tn=th+dt;
+    const B=U.map(u=>P(p,th,u)),Tp=U.map(u=>P(q,tn,u)),el=i>=4;
+    for(let j=0;j<4;j++){const pts=[B[j],B[j+1],Tp[j+1],Tp[j]],cx=(B[j][0]+B[j+1][0]+Tp[j][0]+Tp[j+1][0])/4,cy=(B[j][1]+B[j+1][1]+Tp[j][1]+Tp[j+1][1])/4;
+      cells+=`<path d="M${pts.map(x=>x[0].toFixed(1)+' '+x[1].toFixed(1)).join('L')}z" fill="${el?(j<2?'#c9eaa6':'#dcf2c4'):'#b9d99a'}" stroke="#4f7f2f" stroke-width="1"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.6" fill="#6f9550"/>`}
+    edgeL.push(Tp[0]);edgeR.push(Tp[4]);if(!i){edgeL.unshift(B[0]);edgeR.unshift(B[4])}
+    p=q;th=tn});
+  const deg=th*180/Math.PI,ol=pts=>pts.map(x=>x[0].toFixed(1)+' '+x[1].toFixed(1)).join('L');
+  let tip=T.cut?`<path d="M-20 0h40" stroke="#3f7d20" stroke-width="3"/>`:`<path d="M-20 0v-5a20 24 0 0 1 40 0v5z" fill="#8fd16a" stroke="#3f7d20" stroke-width="2"/>`;
+  if(T.cap)tip+=`<path d="M-23 4v-9a23 28 0 0 1 46 0v9z" fill="#232a29" stroke="#000" stroke-width="1.5"/>`;
+  s+=cells+`<path d="M${ol(edgeL)}" fill="none" stroke="#3f7d20" stroke-width="2.5"/><path d="M${ol(edgeR)}" fill="none" stroke="#3f7d20" stroke-width="2.5"/><g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${deg.toFixed(1)})">${tip}</g>`;
+  if(tr){s+=`<g ${F} font-size="11" font-weight="700"><text x="86" y="164" text-anchor="end" fill="${txt}">ซ้าย</text><text x="134" y="164" fill="${txt}">ขวา</text></g>`;
+    if(T.cap&&!T.cut)s+=`<text x="8" y="34" font-size="11" fill="${txt}" ${F}>ครอบปลายยอดด้วยหมวกทึบแสง</text>`;
+    if(T.cut)s+=`<text x="8" y="34" font-size="11" fill="${txt}" ${F}>ตัดปลายยอดออก</text>`;
+    if(f>=1)s+=`<g ${F} font-size="12" font-weight="700" fill="#c2456e" text-anchor="end"><text x="212" y="180">ซ้าย ${cl[0]} µm</text><text x="212" y="195">ขวา ${cl[1]} µm</text></g>`}
+  return s+'</svg>'};
+const axSVG=(st,tr,f)=>{f=f||0;if(st.env==='micro')return microSVG(tr,f);const dark=st.env==='dark';
+  let s=`<svg viewBox="0 0 220 200" role="img" aria-label="${esc(tr?tr.l:'ต้นพืชก่อนทดลอง')}">`+(dark?`<rect width="220" height="200" rx="8" fill="#1f2a29"/><text x="12" y="22" font-size="13" fill="#cfe9e4" font-family="Sarabun,sans-serif">ห้องมืด</text>`:`<rect width="220" height="200" rx="8" fill="#fffdf3"/>`);
+  if(st.env==='light')s+=`<circle cx="198" cy="34" r="22" fill="url(#chSun)"/><circle cx="198" cy="34" r="10" fill="#ffc107" stroke="#f59f00"/>${[62,86,110].map(y=>`<path d="M204 ${y}H156" stroke="#f5b400" stroke-width="3" stroke-dasharray="6 5"/><path d="M148 ${y}l9-5v10z" fill="#f5b400"/>`).join('')}<text x="212" y="134" font-size="12" text-anchor="end" fill="#8a6d00" font-family="Sarabun,sans-serif">แสง</text>`;
+  s+=`<path d="M72 172h76l-6 24H78z" fill="#b86b3c" stroke="#7a4220" stroke-width="2"/><ellipse cx="110" cy="172" rx="38" ry="5" fill="#5b3a22"/>`;
+  /* การทดลองของเวนต์: ภาพเล็กมุมขวาบน แสดงว่าวุ้นก้อนนี้เคยวางปลายยอดไว้กี่อัน (ยิ่งมาก สีวุ้นยิ่งเข้ม = ได้สารมาก) */
+  if(st.k==='w'&&tr&&tr.ag){const n=tr.ag.n;
+    s+=`<g font-family="Sarabun,sans-serif"><rect x="138" y="8" width="76" height="66" rx="6" fill="#2f3d3b" stroke="#5c7470"/><text x="176" y="23" font-size="11" font-weight="700" fill="#cfe9e4" text-anchor="middle">เตรียมวุ้น</text>`+
+      (n?[...Array(n)].map((_,i)=>{const x=176+(i-(n-1)/2)*15;return `<path d="M${x-4} 50v-10a4 5 0 0 1 8 0v10z" fill="#8fd16a" stroke="#3f7d20" stroke-width="1.2"/>`}).join(''):`<text x="176" y="45" font-size="10" fill="#9fb8b4" text-anchor="middle">ไม่วางปลายยอด</text>`)+
+      `<rect x="152" y="50" width="48" height="10" rx="2" fill="${['#f6efcf','#f2cf6b','','#e9a23a'][n]}" stroke="#a0782a" stroke-width="1.2"/><text x="176" y="70" font-size="10" fill="#ffe9a8" text-anchor="middle">${n?'วาง '+n+' อัน 2 ชม.':'วุ้นเปล่า'}</text></g>`}
+  return s+(st.k==='a'?plantSVG(tr,f):coleoSVG(tr,f))+'</svg>'};
+let AXA=0;
+function runAux(){
+  const X=AX(),st=AXL.st[X.st],tr=st.tr.find(r=>r.id===X.t);if(!tr||!X.p||AXA)return;
+  const stage=$('#axstage'),cap=$('#axcap');
+  document.querySelectorAll('#run,[data-tr],[data-pr],[data-st]').forEach(b=>b.disabled=true);
+  const sr=stage.getBoundingClientRect();if(sr.top<90||sr.bottom>innerHeight)stage.scrollIntoView({behavior:'smooth',block:'center'});
+  /* ชุดเวนต์ไม่บันทึกผลให้ นักเรียนต้องวัดมุมด้วยไม้โปรฯ แล้วบันทึกลงสมุดเอง */
+  if(st.k==='w'){const fin=()=>{AXA=0;X.runs++;X.mz={id:tr.id,tries:0,arm:0,lp:X.p,dir:null,v:''};X.last=null;X.p=null;save();renderAux();const s=$('#axstage');if(s)s.scrollIntoView({block:'start',behavior:'smooth'})};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
+    const t0=performance.now(),D=2200;
+    const step=now=>{if(!stage.isConnected){AXA=0;return}const f=Math.min(1,(now-t0)/D);stage.innerHTML=axSVG(st,tr,f);cap.textContent=axTime(st,f);if(f<1)AXA=requestAnimationFrame(step);else fin()};
+    AXA=requestAnimationFrame(step);return}
+  const fin=()=>{AXA=0;const r=axRes(tr),e=X.nb[tr.id]||(X.nb[tr.id]={n:0});e.n++;e.p=X.p;X.runs++;if(X.p===r)X.pc++;X.last=tr.id;X.lp=X.p;X.p=null;save();renderAux();const rs=$('#axres');if(rs)rs.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
+  const t0=performance.now(),D=2200;
+  const step=now=>{if(!stage.isConnected){AXA=0;return}const f=Math.min(1,(now-t0)/D);stage.innerHTML=axSVG(st,tr,f);cap.textContent=axTime(st,f);if(f<1)AXA=requestAnimationFrame(step);else fin()};
+  AXA=requestAnimationFrame(step);
+}
+/* ===== ไม้โปรฯ วัดมุมโค้งในชุดเวนต์ (นักเรียนลากวางและหมุนไม้โปรฯ เอง) =====
+   ลำต้นชุดเวนต์ตั้งตรงจากโคน (110,172) ขึ้นมา WS0 หน่วย แล้วเริ่มโค้งที่ (110,cy) จากนั้นตรงไปปลายยอด ลำต้นกว้าง 15 หน่วย ขอบซ้ายช่วงโคนจึงอยู่ที่ x=102.5
+   แนวตั้งเดิมคือแนวขอบซ้ายของลำต้น (เส้นประ) · ขอบซ้ายของปลายยอดตัดแนวนี้ที่ y = cy − 7.5·tan(th/2) = จุดยอดมุม (ตรงโคนต้นที่เริ่มโค้ง)
+   ไม้โปรฯ: จุดศูนย์กลาง pc, หมุน pr องศา (ตามเข็มนาฬิกา) · สเกล 2 วงแบบของจริง วงนอกเริ่ม 0 ที่ปลายซ้าย วงในเริ่ม 0 ที่ปลายขวา
+   แขนวัด: หมุนรอบจุดศูนย์กลางไม้โปรฯ arm องศาจากแนวขึ้นตรง (ตามเข็มนาฬิกา) ใช้ต่อแนวขอบซ้ายของปลายยอดให้ถึงสเกล */
+const MZR=58,MZB=[40,52,170,178];
+const wGeo=tr=>{const cy=172-WS0,th=tr.b*Math.PI/4;return {cx:102.5,cy:cy-7.5*Math.tan(th/2)}};
+const mzPro=()=>{const R=MZR,F='font-family="Sarabun,sans-serif"',P=(d,r)=>[r*Math.cos(d*Math.PI/180),-r*Math.sin(d*Math.PI/180)];
+  let t='';for(let d=0;d<=180;d++){const L=d%10===0?6:d%5===0?4:2.2,[x1,y1]=P(d,R),[x2,y2]=P(d,R-L);
+    t+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#14312d" stroke-width="${d%10===0?.55:.3}"/>`;
+    if(d%10===0){const [ox,oy]=P(d,R-10.5),[ix,iy]=P(d,R-17.5),rt=(90-d).toFixed(0);
+      t+=`<text x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" font-size="4.1" font-weight="700" fill="#0b3d38" text-anchor="middle" dominant-baseline="central" transform="rotate(${rt} ${ox.toFixed(2)} ${oy.toFixed(2)})" ${F}>${180-d}</text>`+
+         `<text x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" font-size="3.3" fill="#7a2140" text-anchor="middle" dominant-baseline="central" transform="rotate(${rt} ${ix.toFixed(2)} ${iy.toFixed(2)})" ${F}>${d}</text>`}}
+  return `<path data-h="body" d="M${-R} 0A${R} ${R} 0 0 1 ${R} 0V6H${-R}Z" fill="#e6fbff" fill-opacity=".55" stroke="#14312d" stroke-width=".7"/>
+    <path d="M${-R+22} 0A${R-22} ${R-22} 0 0 1 ${R-22} 0" fill="none" stroke="#14312d" stroke-width=".3"/>${t}
+    <path d="M${-R} 0H${R}" stroke="#14312d" stroke-width=".6"/><path d="M0 -3V3M-3 0H3" stroke="#c2185b" stroke-width=".7"/><circle r="1.1" fill="none" stroke="#c2185b" stroke-width=".5"/>
+    <g data-h="rot"><circle cx="${R+9}" cy="3" r="9" fill="transparent"/><circle cx="${R+9}" cy="3" r="5.2" fill="#ffd86b" stroke="#7a5a00" stroke-width=".7"/>
+      <path d="M${R+6.4} 0.4a3.2 3.2 0 1 1 0 5.2" fill="none" stroke="#5a4200" stroke-width=".9"/><path d="M${R+4.9} -0.6l2.6 .4-1.6 2z" fill="#5a4200"/></g>`};
+const mzArmT=m=>`translate(${m.pc[0].toFixed(2)} ${m.pc[1].toFixed(2)}) rotate(${(+m.arm||0).toFixed(2)})`,mzProT=m=>`translate(${m.pc[0].toFixed(2)} ${m.pc[1].toFixed(2)}) rotate(${(+m.pr||0).toFixed(2)})`;
+const wentMzSVG=(tr,m)=>`<svg id="mzsvg" viewBox="32 40 146 146" tabindex="0" aria-label="ภาพวัดมุม ลากไม้โปรแทรกเตอร์ไปวางเอง หมุนด้วยปุ่มหมุนสีเหลือง และลากแขนวัดสีแดง · คีย์บอร์ด: ลูกศรซ้าย-ขวาหมุนแขนวัด, Shift+ลูกศรหมุนไม้โปรฯ, Alt+ลูกศรเลื่อนไม้โปรฯ">
+  <rect x="32" y="40" width="146" height="146" fill="#1f2a29"/>
+  ${coleoSVG(tr,1,true)}
+  <path d="M102.5 172V46" stroke="#ffd86b" stroke-width=".9" stroke-dasharray="3 2"/>
+  <g id="mzp" transform="${mzProT(m)}">${mzPro()}</g>
+  ${mzGuide(tr)}
+  <g id="marm" transform="${mzArmT(m)}"><path d="M0 0V${-(MZR+12)}" stroke="#ff4d5e" stroke-width="1"/><g data-h="arm"><circle cy="${-(MZR+12)}" r="9" fill="transparent"/><circle cy="${-(MZR+12)}" r="4.2" fill="#ff4d5e" stroke="#fff" stroke-width=".8"/></g></g>
+  ${mzSpot(tr,m)}</svg>`;
+/* เงาบอกจุดยอดมุม: แนวขอบซ้ายของปลายยอด (เส้นจางสีขาว) ลากต่อลงมาตัดเส้นประ จุดที่ตัดกันคือจุดยอดมุม
+   วงเงาสีชมพูบอกว่าต้องวางกากบาทตรงไหน วางตรงแล้ววงเปลี่ยนเป็นสีเขียว (ดูดเข้าที่เมื่อปล่อยใกล้ ๆ) */
+const mzAt=(tr,m)=>{const g=wGeo(tr);return !!m.pc&&Math.hypot(m.pc[0]-g.cx,m.pc[1]-g.cy)<.05};
+const mzGuide=tr=>{const g=wGeo(tr),th=tr.b*Math.PI/4;if(th<.01)return '';const L=70+34*tr.g-WS0+10;
+  return `<path d="M${g.cx} ${g.cy.toFixed(2)}L${(g.cx+L*Math.sin(th)).toFixed(2)} ${(g.cy-L*Math.cos(th)).toFixed(2)}" stroke="#fff" stroke-opacity=".75" stroke-width=".8" stroke-dasharray="2 1.6" pointer-events="none"/>`};
+const mzSpot=(tr,m)=>{const g=wGeo(tr),ok=mzAt(tr,m),c=ok?'#3ddc84':'#ff5fa2',F='font-family="Sarabun,sans-serif"';
+  return `<g id="mzspot" pointer-events="none"><circle cx="${g.cx}" cy="${g.cy.toFixed(2)}" r="5.5" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="1"/><path d="M${g.cx} ${(g.cy-3.2).toFixed(2)}V${(g.cy+3.2).toFixed(2)}M${g.cx-3.2} ${g.cy.toFixed(2)}H${g.cx+3.2}" stroke="${c}" stroke-opacity=".8" stroke-width=".7"/>
+    <rect x="${g.cx-8-(ok?39:44)}" y="${(g.cy-4.6).toFixed(2)}" width="${ok?42:47}" height="9" rx="2.2" fill="#1f2a29" fill-opacity=".88" stroke="${c}" stroke-width=".5"/><text x="${g.cx-9.5}" y="${(g.cy+1.8).toFixed(2)}" font-size="5.2" font-weight="700" fill="${c}" text-anchor="end" ${F}>${ok?'วางตรงแล้ว ✓':'วางกากบาทตรงนี้'}</text></g>`};
+/* ก่อนวัด: ค้างผลไว้ให้ดูภาพก่อน แล้วกดเริ่มวัดมุมจึงเข้าหน้าวัด */
+const mzWaitHTML=()=>`<div class="mzf" id="axres"><b class="mzh">ทดลองเสร็จแล้ว</b><p class="mzp">ดูต้นกล้าในภาพให้ดี แล้วกดปุ่มด้านล่างเพื่อวัดมุมโค้งด้วยไม้โปรฯ และบันทึกผลลงสมุดแล็บ</p><button class="btn mzok" data-mzgo>เริ่มวัดมุม</button></div>`;
+const mzHTML=(X,st,tr)=>{const m=X.mz,st0=m.dir==='none';return `<div class="mzf" id="axres"><b class="mzh">บันทึกผลลงสมุดแล็บ</b>
+  <p class="mzs"><i>1</i>ดูภาพ ต้นโค้งไปทางไหน</p><div class="prs">${axP(st).map(([k,l])=>`<button class="prb ${m.dir===k?'on':''}" data-mzd="${k}" aria-pressed="${m.dir===k}">${l}</button>`).join('')}</div>
+  ${st0?'<p class="mzn">ต้นตั้งตรง ไม่ต้องวัด บันทึกมุมโค้งเป็น 0 องศา</p>':`<p class="mzs"><i>2</i>ลากไม้โปรฯ ไปวางให้จุดศูนย์กลาง (กากบาทสีชมพู) ตรงกับวงเงาสีชมพู ซึ่งเป็นจุดยอดมุม ตรงช่วงโคนที่ต้นเริ่มโค้ง (จุดที่แนวเส้นประกับแนวขอบซ้ายของปลายยอดมาบรรจบกัน) วางตรงแล้ววงจะเปลี่ยนเป็นสีเขียว แล้วกดค้างที่ปุ่มหมุนสีเหลืองเพื่อหมุนไม้โปรฯ ให้แนว 0 ทับเส้นประ</p>
+  <p class="mzs"><i>3</i>ลากแขนวัดสีแดงให้ทาบขอบซ้ายของปลายยอด แล้วอ่านตัวเลขบนสเกลวงที่เริ่มจาก 0 ตรงเส้นประ</p>`}
+  <label class="mzv">มุมโค้งที่วัดได้ <input id="mzv" type="number" inputmode="numeric" min="0" max="180" step="1" value="${st0?'0':esc(String(m.v))}" ${st0?'disabled':''}> องศา</label>
+  <button class="btn mzok" data-mzok>บันทึกลงสมุดแล็บ</button>${m.fb?`<p class="fb bad">${m.fb}</p>`:''}</div>`};
+const mzSave=(X,m,tr,v,help)=>{const R=axRes(tr),e=X.nb[tr.id]||(X.nb[tr.id]={n:0});e.n++;e.p=m.lp;e.dir=help?R:m.dir;e.v=e.dir==='none'?0:Math.round(v);e.help=help;if(m.lp===R)X.pc++;X.last=tr.id;X.lp=m.lp;X.mz=null;X.t=tr.id;save();renderAux();const rs=$('#axres');if(rs)rs.scrollIntoView({block:'nearest',behavior:'smooth'})};
+/* ตรวจค่าที่บันทึก: ทิศต้องถูก และมุมคลาดได้ ±3° (เลือกตั้งตรง = 0° เสมอ)
+   จับความผิดที่พบบ่อย: อ่านสเกลผิดวง (≈180−A) หรือวางแนว 0 เป็นแนวนอน (≈90−A หรือ 90+A)
+   ผิดครั้งที่ 2 ระบบวางไม้โปรฯ และแขนวัดให้ แล้วให้อ่านเอง · ผิดครั้งที่ 3 ระบบบันทึกค่าที่ถูกให้ */
+function mzCheck(){const X=AX(),m=X.mz;if(!m)return;const tr=axTr(m.id),A=Math.round(tr.b*45),R=axRes(tr),v=m.dir==='none'?0:parseFloat(String(m.v).replace(',','.'));m.fb='';
+  if(!m.dir||(m.dir!=='none'&&(m.v===''||isNaN(v))))m.fb='เลือกทิศที่ต้นโค้ง และกรอกมุมที่วัดได้ก่อน';
+  else{const okD=m.dir===R,okV=Math.abs(v-A)<=3,near=x=>Math.abs(v-x)<=3;
+    if(okD&&okV){mzSave(X,m,tr,v,false);return}
+    m.tries++;
+    if(m.tries>=3){mzSave(X,m,tr,A,true);return}
+    const dm=okD?'':(R==='none'?'ต้นนี้ไม่ได้โค้งไปด้านไหน ขอบซ้ายของปลายยอดยังอยู่แนวเดียวกับเส้นประ ':'ทิศที่โค้งยังไม่ถูก ดูว่าปลายยอดเอียงออกไปทางซ้ายหรือขวาของเส้นประ ');
+    let vm='';if(okD&&!okV){
+      if(A&&near(180-A))vm='ดูเหมือนอ่านสเกลผิดวง ไม้โปรฯ มีตัวเลข 2 วง ให้อ่านวงที่เริ่มจาก 0 ตรงเส้นประ';
+      else if(A&&(near(90-A)||near(90+A)))vm='ค่านี้วัดจากแนวนอน แต่มุมโค้งต้องวัดจากแนวตั้งเดิม หมุนไม้โปรฯ ให้แนว 0 ทับเส้นประก่อน แล้วจึงอ่านค่า';
+      else vm='มุมยังคลาดไป ตัวเลขที่อ่านได้'+(v>A?'มากเกินไป':'น้อยเกินไป')+' ตรวจว่าจุดศูนย์กลางอยู่ที่จุดยอดมุม แนว 0 ทับเส้นประ และแขนวัดทาบขอบซ้ายของปลายยอดพอดี'}
+    if(m.tries===2){const g=wGeo(tr);m.pc=[g.cx,g.cy];m.pr=90;m.arm=A;m.fb=dm+'ระบบวางไม้โปรฯ ให้แล้ว: จุดศูนย์กลางอยู่ที่จุดยอดมุม แนว 0 ทับเส้นประ และแขนวัดทาบขอบซ้ายของปลายยอด ลองอ่านตัวเลขบนสเกลวงที่เริ่มจาก 0 ตรงเส้นประ แล้วกดบันทึก'}
+    else m.fb=dm+vm}
+  save();renderAux();const f=$('.mzf .fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+/* ลาก: ที่ตัวไม้โปรฯ = เลื่อน · ปุ่มเหลือง = หมุนไม้โปรฯ · ที่จับแดง หรือแตะพื้นที่ว่าง = หมุนแขนวัด */
+{let drag=null;
+  const pt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]};
+  const paint=svg=>{const m=AX().mz;const a=svg.querySelector('#marm'),p=svg.querySelector('#mzp'),o=svg.querySelector('#mzspot');if(a)a.setAttribute('transform',mzArmT(m));if(p)p.setAttribute('transform',mzProT(m));
+    if(o){const tr=axTr(m.id);o.outerHTML=mzSpot(tr,m)}};
+  /* ปล่อยไม้โปรฯ ห่างจากจุดยอดมุมไม่เกิน 5 หน่วย ให้ดูดเข้าที่พอดี */
+  const snap=svg=>{const m=AX().mz;if(!m||!m.pc)return;const g=wGeo(axTr(m.id));if(Math.hypot(m.pc[0]-g.cx,m.pc[1]-g.cy)<=5){m.pc=[g.cx,g.cy];paint(svg)}};
+  const apply=(svg,q)=>{const m=AX().mz;if(!m||!drag)return;
+    if(drag.k==='body'){m.pc=[Math.max(MZB[0],Math.min(MZB[2],q[0]+drag.o[0])),Math.max(MZB[1],Math.min(MZB[3],q[1]+drag.o[1]))]}
+    else if(drag.k==='rot'){m.pr=Math.round(Math.atan2(q[1]-m.pc[1],q[0]-m.pc[0])*180/Math.PI-drag.o)}
+    else{m.arm=Math.max(-180,Math.min(180,Math.atan2(q[0]-m.pc[0],m.pc[1]-q[1])*180/Math.PI))}
+    paint(svg)};
+  $('#play').addEventListener('pointerdown',e=>{const s=e.target.closest('#mzsvg'),m=AX().mz;if(!s||!m)return;const q=pt(s,e),h=e.target.closest('[data-h]'),k=h?h.dataset.h:'arm';
+    drag={k};if(k==='body')drag.o=[m.pc[0]-q[0],m.pc[1]-q[1]];
+    if(k==='rot')drag.o=Math.atan2(q[1]-m.pc[1],q[0]-m.pc[0])*180/Math.PI-(+m.pr||0);
+    s.setPointerCapture(e.pointerId);if(k==='arm')apply(s,q);e.preventDefault()});
+  $('#play').addEventListener('pointermove',e=>{if(!drag)return;const s=$('#mzsvg');if(s)apply(s,pt(s,e))});
+  const up=()=>{if(drag){const s=$('#mzsvg');if(drag.k==='body'&&s)snap(s);drag=null;save()}};$('#play').addEventListener('pointerup',up);$('#play').addEventListener('pointercancel',up);
+  $('#play').addEventListener('keydown',e=>{const s=e.target.closest('#mzsvg'),m=AX().mz;if(!s||!m)return;const dx=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,dy=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(!dx&&!dy)return;e.preventDefault();
+    if(e.altKey)m.pc=[Math.max(MZB[0],Math.min(MZB[2],m.pc[0]+dx)),Math.max(MZB[1],Math.min(MZB[3],m.pc[1]+dy))];
+    else if(e.shiftKey)m.pr=(+m.pr||0)+(dx||-dy);
+    else m.arm=Math.max(-180,Math.min(180,(+m.arm||0)+(dx||-dy)));
+    paint(s);save()});
+  $('#play').addEventListener('input',e=>{if(e.target.id==='mzv'&&AX().mz){AX().mz.v=e.target.value;save()}});}
+const axQ=id=>AXL.q.find(q=>q.id===id);
+const axQs=k=>AXL.q.filter(q=>q.s===k);
+const axOk=(X,id)=>!!(X.qa[id]&&X.qa[id].ok);
+const axStOk=(X,k)=>axQs(k).every(q=>axOk(X,q.id));
+const AXFK=['d','b','w','m'];
+const axFinOpen=X=>AXFK.every(k=>axStOk(X,k));
+const axTr=id=>axFind(id)[1];
+function chkAux(id){
+  const X=AX(),Q=axQ(id);if(!Q)return;const a=X.qa[id]=X.qa[id]||{o:null,ev:[]};X.tries++;a.fb='';
+  if(a.o==null)a.fb='เลือกคำตอบก่อน';
+  else if(a.o!==Q.a)a.fb='ยังไม่ใช่ · '+Q.o[a.o][1];
+  else if(!Q.pr)a.ok=true;
+  else if(!a.ev.length)a.fb='คำตอบถูกแล้ว แต่ยังไม่ได้ติ๊กหลักฐาน · '+Q.hint;
+  else{const wr=a.ev.filter(x=>!Q.ev.includes(x));
+    if(wr.length)a.fb='คำตอบถูกแล้ว แต่ “'+wr.map(x=>axTr(x).l).join('”, “')+'” ไม่ได้ช่วยยืนยันข้อนี้ เอาออกก่อน · '+Q.hint;
+    /* หลักฐานต้องมีคู่เปรียบเทียบที่ต่างกันแค่สิ่งเดียวอย่างน้อย 1 คู่ (วิธีเดียวสรุปไม่ได้ เพราะไม่มีอะไรให้เทียบ) */
+    else if(a.ev.length<2)a.fb='คำตอบถูกแล้ว แต่หลักฐานวิธีเดียวยังสรุปไม่ได้ ต้องมีอีกวิธีมาเทียบด้วย ที่ต่างกันแค่สิ่งเดียว · '+Q.hint;
+    else if(!Q.pr.some(([x,y])=>a.ev.includes(x)&&a.ev.includes(y)))a.fb='คำตอบถูกแล้ว แต่ยังไม่มีคู่ที่ยืนยันข้อนี้ได้ ต้องเป็น 2 วิธีที่ต่างกันแค่สิ่งเดียว และสิ่งที่ต่างกันนั้นตรงกับเรื่องที่ถาม · '+Q.hint;
+    /* ข้อที่มี dv: หลังเลือกวิธีการทดลองถูกแล้ว ต้องเลือกข้อมูลที่สนับสนุนให้ครบทุกกลุ่ม และไม่เลือกข้อมูลผิดหรือไม่เกี่ยว */
+    else if(Q.dv){const dv=a.dv||[],bad=dv.filter(i=>Q.dv[i][1]==='x'),need=[...new Set(Q.dv.filter(d=>d[1]!=='x').map(d=>d[1]))];
+      if(!dv.length)a.fb='คำตอบและวิธีการทดลองถูกแล้ว ต่อไปเลือกข้อมูลความยาวเซลล์ในขั้นที่ 3 ที่สนับสนุนคำตอบ';
+      else if(bad.length)a.fb='คำตอบและวิธีการทดลองถูกแล้ว แต่ข้อมูล “'+Q.dv[bad[0]][0]+'” ใช้ไม่ได้ · '+Q.dv[bad[0]][2];
+      else if(!need.every(g=>dv.some(i=>Q.dv[i][1]===g)))a.fb='คำตอบและวิธีการทดลองถูกแล้ว แต่ข้อมูลยังไม่พอ ต้องมีข้อมูลความยาวเซลล์ของทั้งสองวิธีที่นำมาเทียบกัน';
+      else a.ok=true}
+    else a.ok=true}
+  const was=!!S.lab.done.aux;
+  if(AXL.q.every(q=>axOk(X,q.id))){S.lab.done.aux=true;if(!X.doneAt)X.doneAt=Date.now()}
+  save();renderAux();
+  if(!was&&S.lab.done.aux){const f=$('.found');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
+  else{const q=document.querySelector(`.xq[data-q="${id}"]`);if(q){const b=q.querySelector('button')||q;b.focus({preventScroll:true});if(a.ok)q.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+}
+/* การ์ดข้อสรุป 1 ข้อ: ข้อท้ายชุดให้ติ๊กหลักฐานจากวิธีทำในชุดนั้น ข้อสรุปรวม (s:'f') เลือกคำอธิบายอย่างเดียว */
+const xqHTML=(Q,X,lab)=>{const a=X.qa[Q.id]||{o:null,ev:[]},st=AXL.st.find(s=>s.k===Q.s);
+  if(a.ok)return `<div class="xq ok" data-q="${Q.id}"><span class="xn">${lab} · สรุปได้แล้ว</span><h3>${Q.q}</h3><p class="xa">${Q.o[Q.a][0]}</p>${a.ev.length?`<p class="xw"><b>${Q.dv?'วิธีการทดลอง':'หลักฐาน'}:</b> ${a.ev.map(x=>AXS[x]).join(' · ')}</p>`:''}${Q.dv&&a.dv?`<p class="xw"><b>ข้อมูล:</b> ${a.dv.map(i=>Q.dv[i][0]).join(' · ')}</p>`:''}<p class="xw">${Q.why}</p></div>`;
+  const n=Q.dv?['ขั้นที่ 1 ','ขั้นที่ 2 ','ขั้นที่ 3 ']:['','',''],dv=a.dv||[];
+  return `<div class="xq" data-q="${Q.id}"><span class="xn">${lab}</span><h3>${Q.q}</h3>
+  <fieldset><legend>${n[0]}คำตอบ</legend>${perm(Q.o.length,'ax'+Q.id).map(i=>`<label class="xo"><input type="radio" name="xq${Q.id}" data-xo="${Q.id}|${i}" ${a.o===i?'checked':''}><span>${Q.o[i][0]}</span></label>`).join('')}</fieldset>
+  ${st?`<fieldset><legend>${Q.dv?n[1]+'วิธีการทดลองที่สนับสนุนคำตอบ':'หลักฐานจากการทดลองชุดนี้'} <span class="evr">เลือกอย่างน้อย 2 วิธีที่นำมาเทียบกันได้ (ต่างกันแค่สิ่งเดียว)</span></legend>${st.tr.map(r=>`<label class="xo"><input type="checkbox" data-xe="${Q.id}|${r.id}" ${a.ev.includes(r.id)?'checked':''}><span>${r.l}${Q.dv?'':` <small class="xr ${axRes(r)}">${axShort(st,r)}</small>`}</span></label>`).join('')}</fieldset>`:''}
+  ${Q.dv?`<fieldset><legend>${n[2]}ข้อมูลความยาวเซลล์ที่สนับสนุนคำตอบ <span class="evr">เลือกข้อมูลที่ถูกต้อง ของทุกวิธีที่เลือกในขั้นที่ 2 (ดูตัวเลขได้ในสมุดแล็บ)</span></legend>${perm(Q.dv.length,'dv'+Q.id).map(i=>`<label class="xo"><input type="checkbox" data-xd="${Q.id}|${i}" ${dv.includes(i)?'checked':''}><span>${Q.dv[i][0]}</span></label>`).join('')}</fieldset>`:''}
+  <button class="btn" data-xc="${Q.id}">ตรวจข้อสรุป</button>${a.fb?`<p class="fb bad">${a.fb}</p>`:''}</div>`};
+/* ส่วนสรุปท้ายชุด: เปิดเมื่อทำครบทุกวิธีในชุด สรุปครบแล้วมีปุ่มพาไปชุดถัดไป หรือไปไขปริศนาท้ายห้อง */
+const sxqHTML=(X,st)=>{const qs=axQs(st.k),ran=st.tr.filter(r=>X.nb[r.id]).length,n=st.tr.length;
+  let h=`<section class="sxq" id="sxq" style="--bg:${AXCOL[st.k][0]};--bd:${AXCOL[st.k][1]}"><h3 class="lh">4. สรุป: ตอบปัญหาของ${st.who}</h3>`;
+  if(ran<n)return h+`<p class="slock"><b>ยังสรุปไม่ได้</b> ทำให้ครบทั้ง ${n} วิธีในชุดนี้ก่อน (ทำแล้ว ${ran}/${n})</p></section>`;
+  h+=`<p class="sxp"><b>ปัญหา:</b> ${st.pq}</p>`+qs.map((Q,i)=>xqHTML(Q,X,qs.length>1?`ข้อ ${i+1} จาก ${qs.length}`:'ข้อสรุปชุดนี้')).join('');
+  if(axStOk(X,st.k)){const nx=AXL.st.findIndex(s=>!axStOk(X,s.k));
+    if(nx>=0)h+=`<button class="btn snx" data-st="${nx}">ไปชุดที่ ${nx+1} ${AXL.st[nx].n} →</button>`;
+    else if(!axOk(X,'f'))h+=`<button class="btn snx" data-gofin>ไปไขปริศนาท้ายห้อง ↓</button>`}
+  return h+'</section>'};
+/* ไขปริศนาท้ายห้อง: ทวนข้อสรุปชุดที่ 1, 2, 3 และ 5 แล้วเลือกคำอธิบายที่รวมทุกข้อสรุปได้ถูกต้อง */
+const finHTML=X=>{const Q=axQ('f');
+  const chips=AXL.st.map((s,i)=>`<li class="${axStOk(X,s.k)?'y':''}" style="--bd:${AXCOL[s.k][1]}">ชุดที่ ${i+1} ${s.n}<b>${axStOk(X,s.k)?'สรุปแล้ว':'ยังไม่สรุป'}</b></li>`).join('');
+  let h=`<section class="lcard xpl" id="fin"><h2>5. ไขปริศนา: ${Q.q}</h2><ul class="fst">${chips}</ul>`;
+  if(!axFinOpen(X))return h+`<p class="slock"><b>ยังไขปริศนาไม่ได้</b> สรุปท้ายชุดที่ 1, 2, 3 และ 5 ให้ครบก่อน ส่วนชุดที่ 4 เป็นเรื่องตายอดกับตาข้าง ไม่เกี่ยวกับปริศนานี้ แต่ต้องสรุปด้วยจึงจะผ่านห้องนี้</p></section>`;
+  const rc=AXFK.map(k=>{const s=AXL.st.find(x=>x.k===k);return `<li style="--bd:${AXCOL[k][1]}"><b>${s.n}:</b> ${axQs(k).map(q=>q.c||q.o[q.a][0]).join(' · ')}</li>`}).join('');
+  return h+`<p>นำข้อสรุปจากชุดที่ 1, 2, 3 และ 5 มารวมกัน แล้วเลือกคำอธิบายที่ถูกต้อง</p><ul class="rcl">${rc}</ul>${xqHTML(Q,X,'ข้อสรุปรวม')}</section>`};
+/* สมุดแล็บ: จัดกลุ่มตามชุดการทดลอง แต่ละแถวมีภาพผลจริงย่อ ป้ายผล แถบวัดขนาด และคำชวนเทียบ 2 ชุดที่ต่างกันแค่ปัจจัยเดียว
+   (คำชวนเทียบบอกแค่ผลที่สังเกตได้ แล้วตั้งคำถาม ไม่เฉลยข้อสรุป ให้นักเรียนแปลผลเองในขั้นอธิบาย) */
+const AXS={d0:'ไม่ทำอะไร',d1:'ตัดปลายยอด',d2:'หมวกทึบ',d3:'หมวกใส',d4:'ปลอกทึบที่โคน',b1:'คั่นวุ้น',b2:'คั่นไมกา',b3:'ไมกาด้านสว่าง',b4:'ไมกาด้านมืด',w0:'วุ้นเปล่า',w1:'วุ้นจาก 1 ปลายยอด',w3:'วุ้นจาก 3 ปลายยอด',wc:'วุ้นวางตรงกลาง',a1:'ไม่ตัดยอด',a2:'ตัดยอด',a3:'ตัดยอด + ป้ายออกซิน',a4:'ตัดยอด + ป้ายลาโนลินเปล่า',m0:'แสงจากด้านบน',m1:'ได้รับแสงด้านขวา',m2:'แสงด้านขวา + หมวกทึบ',m3:'แสงด้านขวา + ตัดปลายยอด'};
+const AXCTL={d0:1,w0:1,a1:1,m0:1};
+const AXCOL={d:['#fff5d6','#d9a400'],b:['#e6f0ff','#3f72c9'],w:['#efe9f8','#7a5bb5'],a:['#e6f5df','#4f9a3a'],m:['#fde8ef','#c2456e']};
+const AXC={
+  d:[['d0','d1','ตัดปลายยอดออกแล้ว ผลเปลี่ยนไปจากชุดควบคุมไหม ปลายยอดสำคัญต่อการโค้งหรือเปล่า'],['d2','d3','สองชุดนี้ครอบปลายยอดเหมือนกัน ต่างกันแค่หมวกให้แสงผ่านได้หรือไม่ ผลที่ต่างกันบอกอะไร'],['d2','d4','ปิดแสงคนละส่วน ส่วนไหนที่ถ้ามืดแล้วต้นไม่โค้ง'],['d0','d4','ปิดแสงที่โคนไว้ ผลต่างจากชุดควบคุมไหม โคนต้นจำเป็นต้องได้รับแสงหรือเปล่า']],
+  b:[['b1','b2','วุ้นให้สารเคมีซึมผ่านได้ แต่ไมกากันไว้ ผลที่ต่างกันบอกว่าปลายยอดส่งอะไรลงมา'],['b3','b4','กั้นคนละด้าน ด้านไหนที่ถูกกั้นแล้วต้นไม่โค้ง สิ่งที่ส่งลงมาต้องเดินผ่านด้านนั้นหรือเปล่า']],
+  w:[['w0','w1','วุ้นสองก้อนต่างกันแค่เคยวางปลายยอดหรือไม่ อะไรในวุ้นที่ทำให้ต้นโค้ง'],['w1','w3','วุ้นจาก 3 ปลายยอดสะสมสารได้มากกว่า มุมโค้งต่างจากวุ้นจาก 1 ปลายยอดแค่ไหน ปริมาณสารเกี่ยวกับความโค้งอย่างไร'],['w1','wc','วางเยื้องข้างกับวางตรงกลาง ต่างกันอย่างไร ด้านที่ได้รับสารยืดยาวมากกว่าหรือน้อยกว่า']],
+  a:[['a1','a2','ตัดยอดออกแล้ว ตาข้างเปลี่ยนไปไหม'],['a2','a3','ป้ายออกซินแทนยอดที่ตัดไป ผลกลับไปเหมือนชุดไหน'],['a3','a4','ป้ายลาโนลินเหมือนกัน ต่างกันแค่มีออกซินหรือไม่ ผลที่ต่างกันเกิดจากอะไร']],
+  m:[['m0','m1','ได้รับแสงเหมือนกัน ต่างกันแค่แสงมาจากด้านบนหรือด้านขวา เซลล์ด้านซ้ายกับด้านขวายาวต่างกันไหม ด้านไหนยาวกว่า'],['m1','m2','ได้รับแสงเหมือนกัน แต่ครอบปลายยอดไว้ เซลล์สองด้านยังยาวต่างกันไหม'],['m1','m3','ได้รับแสงเหมือนกัน แต่ตัดปลายยอดออก เซลล์สองด้านยังยาวต่างกันไหม']]};
+/* ชุดเวนต์แสดงค่าที่นักเรียนบันทึกเอง (ข้อมูลเก่าที่ยังไม่มีทิศ ใช้ผลจริงแทน) */
+const axShort=(s,r)=>s.k==='w'&&AX().nb[r.id]&&AX().nb[r.id].dir?`${axLbl(s,AX().nb[r.id].dir)} ${AX().nb[r.id].v}°`:r.cl?`ซ้าย ${r.cl[0]} : ขวา ${r.cl[1]} µm`:r.L!=null?axLbl(s,axRes(r)):`${axLbl(s,axRes(r))} ${Math.round(r.b*45)}°`;
+const nbHTML=(X,nbIds)=>{
+  const head=`<h3>สมุดแล็บ</h3>`;
+  const onW=AXL.st[X.st].k==='w';
+  if(!nbIds.length&&!onW)return head+'<p class="nbe0">ยังไม่มีผลการทดลอง ผลจะบันทึกที่นี่ให้เองทุกครั้งที่ทดลอง</p>';
+  return head+AXL.st.map((s,si)=>{const rs=s.tr.filter(r=>X.nb[r.id]);
+    /* ชุดเวนต์เป็นตารางที่นักเรียนเติมเอง แถวที่ยังไม่ได้บันทึกเว้นว่างไว้ */
+    if(s.k==='w'){if(!rs.length&&!onW)return '';
+      const cmp=(AXC[s.k]||[]).filter(([a,b])=>X.nb[a]&&X.nb[b]).map(([a,b,q])=>`<p class="nbc"><b>ลองเทียบ ${AXS[a]} กับ ${AXS[b]}:</b> ${q}</p>`).join('');
+      const DS={to:'ขวา',none:'ตั้งตรง',away:'ซ้าย'};
+      return `<section class="nbg" style="--bg:${AXCOL[s.k][0]};--bd:${AXCOL[s.k][1]}"><h4>ชุดที่ ${si+1} ${s.n} <small>บันทึกแล้ว ${rs.length}/${s.tr.length}</small></h4>
+      <table class="nbt"><thead><tr><th>วิธีทำ</th><th>วางวุ้น</th><th>ทิศที่โค้ง</th><th>มุมโค้ง</th></tr></thead><tbody>${s.tr.map(r=>{const e0=X.nb[r.id],e=e0&&(e0.dir?e0:{...e0,dir:axRes(r),v:Math.round(r.b*45)});
+        return `<tr class="${e?'':'emp'}"><td>${e?axSVG(s,r,1):''}<span>${AXS[r.id]}${AXCTL[r.id]?' <small class="ctl">ชุดควบคุม</small>':''}</span></td><td class="nbp">${r.ag?(r.ag.x==='L'?'เยื้องซ้าย':'ตรงกลาง'):''}</td><td>${e?DS[e.dir]:'…'}</td><td>${e?e.v+'°'+(e.help?'<sup>*</sup>':''):'…'}</td></tr>`}).join('')}</tbody></table>
+      ${s.tr.some(r=>X.nb[r.id]&&X.nb[r.id].help)?'<p class="nbx">* ระบบช่วยอ่านค่าให้</p>':''}${rs.length?'':'<p class="nbx">ทดลองแล้ววัดมุมด้วยไม้โปรฯ ค่าที่วัดได้จะลงตารางนี้</p>'}${cmp}</section>`}
+    if(!rs.length)return '';
+    const cmp=(AXC[s.k]||[]).filter(([a,b])=>X.nb[a]&&X.nb[b]).map(([a,b,q])=>`<p class="nbc"><b>ลองเทียบ ${AXS[a]} กับ ${AXS[b]}:</b> ${q}</p>`).join('');
+    return `<section class="nbg" style="--bg:${AXCOL[s.k][0]};--bd:${AXCOL[s.k][1]}"><h4>ชุดที่ ${si+1} ${s.n} <small>ทำแล้ว ${rs.length}/${s.tr.length}</small></h4>
+    ${rs.map(r=>`<div class="nbr">${axSVG(s,r,1)}<div class="nbd"><b>${AXS[r.id]}${AXCTL[r.id]?' <small class="ctl">ชุดควบคุม</small>':''}</b><span class="rsl ${axRes(r)}">${axShort(s,r)}</span></div></div>`).join('')}
+    ${cmp}</section>`}).join('');
+};
+function renderAux(){
+  const X=AX(),st=AXL.st[X.st],tr=st.tr.find(r=>r.id===X.t),P=axP(st),done=!!S.lab.done.aux,showRes=!!(tr&&X.last===tr.id&&!X.p);
+  const nbIds=AXL.st.flatMap(s=>s.tr.filter(r=>X.nb[r.id]).map(r=>[s,r])),okN=AXL.st.filter(s=>axStOk(X,s.k)).length,stAll=st.tr.every(r=>X.nb[r.id]);
+  const mzP=!!(st.k==='w'&&X.mz&&tr&&X.mz.id===tr.id),mz=mzP&&!!X.mz.go,wE=st.k==='w'&&tr&&X.nb[tr.id]&&X.nb[tr.id].dir?X.nb[tr.id]:null;
+  let res='';if(mz)res=mzHTML(X,st,tr);else if(mzP)res=mzWaitHTML();
+  else if(showRes&&wE){const rr=axRes(tr),hit=X.lp===rr;res=`<div class="lres ${hit?'ok':'no'}" id="axres"><b>บันทึกลงสมุดแล็บแล้ว: ${axLbl(st,wE.dir)} ${wE.v}°</b>${wE.help?'<span>ครั้งนี้ระบบช่วยอ่านค่าให้ ลองฝึกอ่านไม้โปรฯ เองในวิธีถัดไป</span>':''}<p>คุณทำนายไว้ว่า “${axLbl(st,X.lp)}” ${hit?'ตรงกับผลที่วัดได้':'ไม่ตรงกับผลที่วัดได้ ผลที่ไม่ตรงกับที่คิดไว้คือเบาะแสสำคัญ ลองคิดว่าเพราะอะไร'}</p>${stAll&&!axStOk(X,st.k)?'<p class="lgo">บันทึกครบทุกวิธีในชุดนี้แล้ว เลื่อนลงไปข้อ 4 เพื่อสรุปตอบปัญหาของ'+st.who+'</p>':''}</div>`}
+  else if(showRes){const rr=axRes(tr),hit=X.lp===rr;res=`<div class="lres ${hit?'ok':'no'}" id="axres"><b>ผลที่ได้: ${axLbl(st,rr)}</b><span>${axM(tr)}</span><p>คุณทำนายไว้ว่า “${axLbl(st,X.lp)}” ${hit?'ตรงกับผลจริง':'ไม่ตรงกับผลจริง ผลที่ไม่ตรงกับที่คิดไว้คือเบาะแสสำคัญ ลองคิดว่าเพราะอะไร'}</p>${stAll&&!axStOk(X,st.k)?'<p class="lgo">ทำครบทุกวิธีในชุดนี้แล้ว เลื่อนลงไปข้อ 4 เพื่อสรุปตอบปัญหาของ'+st.who+'</p>':''}</div>`}
+  $('#play').innerHTML=`<div class="hud lhud"><div class="wrap hudin"><div class="hcase"><span class="cnum">ห้องทดลองที่ 1 · ออกซิน<button class="quit" data-hall>← ห้องโถง</button></span><b class="disp">ต้นกล้าไล่แสง</b></div><div class="lmeta">ทดลอง <b>${X.runs}</b> ครั้ง · สรุปแล้ว <b>${okN}</b> / ${AXL.st.length} ชุด${axOk(X,'f')?' · ไขปริศนาแล้ว':''}</div></div></div>
+  <div class="wrap lab">
+    <button class="lback" data-labhome>← ห้องทดลองทั้งหมด</button>
+    <section class="lsheet"><h1>ปริศนา: ทำไมต้นกล้าริมหน้าต่างจึงเอนเข้าหาแสง</h1><p>ทดลองตามนักวิทยาศาสตร์ 5 ชุด สรุปท้ายแต่ละชุด แล้วนำข้อสรุปมาไขปริศนาท้ายห้อง</p></section>
+    <div class="lgrid">
+      <section class="lcard bench">
+        <div class="howto"><b class="hwt">วิธีทดลอง</b><ol><li><i>1</i>เลือกชุดการทดลอง</li><li><i>2</i>เลือกวิธีทำกับต้นพืช</li><li><i>3</i>ทำนายผล แล้วกด “เริ่มทดลอง”</li><li><i>4</i>ทำครบทุกวิธี แล้วสรุปตอบปัญหาท้ายชุด</li></ol></div>
+        <h3 class="lh">1. เลือกชุดการทดลอง <small>ทำให้ครบทั้ง 5 ชุด</small></h3>
+        <div class="stabs" role="tablist" aria-label="ชุดการทดลอง">${AXL.st.map((s,i)=>`<button role="tab" aria-selected="${i===X.st}" class="stb ${i===X.st?'on':''}" data-st="${i}" style="--bg:${AXCOL[s.k][0]};--bd:${AXCOL[s.k][1]}"><small>ชุดที่ ${i+1} · ${s.n}</small><b>${s.t}</b><em>ทำแล้ว ${s.tr.filter(r=>X.nb[r.id]).length}/${s.tr.length}${axStOk(X,s.k)?' · สรุปแล้ว':''}</em></button>`).join('')}</div>
+        <div class="lpb" style="--bg:${AXCOL[st.k][0]};--bd:${AXCOL[st.k][1]}">
+          <p class="lpq"><b>ปัญหาที่${st.who}สงสัย</b>${st.pq}</p>
+          <p class="lpd"><b>จึงออกแบบการทดลอง</b>${st.pd}</p>
+          <p class="lpc"><b>สภาพการทดลอง</b>${st.set}</p>
+        </div>
+        <h3 class="lh">2. เลือกวิธีทำ</h3>
+        <div class="trs">${st.tr.map(r=>`<button class="trb ${r.id===X.t?'on':''}" data-tr="${r.id}" aria-pressed="${r.id===X.t}"><span>${r.l}</span>${X.nb[r.id]?'<small>บันทึกแล้ว</small>':''}</button>`).join('')}</div>
+        <figure class="stage ${mz?'mz':''}"><div id="axstage">${mz?wentMzSVG(tr,X.mz):axSVG(st,tr,showRes||mzP?1:0)}</div><figcaption id="axcap">${mz?'ผ่านไป 2 ชั่วโมง · เส้นประ = แนวตั้งเดิม (ขอบซ้ายของลำต้น) · เส้นแดง = แขนวัด':tr?axTime(st,showRes||mzP?1:0):'เลือกวิธีทำก่อน แล้วดูต้นพืชที่นี่'}</figcaption></figure>
+        ${res}
+        <h3 class="lh">3. ทำนายผล</h3>
+        <div class="prs">${P.map(([k,l])=>`<button class="prb ${X.p===k?'on':''}" data-pr="${k}" aria-pressed="${X.p===k}" ${tr&&!mzP?'':'disabled'}>${l}</button>`).join('')}</div>
+        <button class="btn big" id="run" ${tr&&X.p&&!mzP?'':'disabled'}>เริ่มทดลอง</button>
+        <p class="lhint">${mzP?'บันทึกผลลงสมุดแล็บก่อน แล้วจึงทดลองครั้งต่อไปได้':!tr?'เลือกวิธีทำในข้อ 2 ก่อน':!X.p?'ทำนายก่อนว่าผลจะออกมาแบบไหน แล้วจึงกดเริ่มทดลองได้':'พร้อมแล้ว กดเริ่มทดลอง'}</p>
+        ${sxqHTML(X,st)}
+      </section>
+      <aside class="lcard nb">${nbHTML(X,nbIds)}</aside>
+    </div>
+    ${finHTML(X)}
+    ${done?`<section class="lcard found"><div class="lstamp">พิสูจน์แล้ว<br>ด้วยการทดลอง</div><h2>สิ่งที่คุณพิสูจน์ได้เกี่ยวกับออกซิน</h2><ul>${AXF.map(x=>`<li>${x}</li>`).join('')}</ul><p class="lstat">ทดลองทั้งหมด ${X.runs} ครั้ง · ทำนายถูก ${X.pc} ครั้ง · ตรวจข้อสรุป ${X.tries} ครั้ง</p><button class="btn" data-labhome>กลับไปเลือกห้องทดลอง</button></section>`:''}
+    <p class="lnote">ผลการทดลองเป็นข้อมูลจำลองเพื่อการเรียนรู้ แนวโน้มตรงกับการทดลองจริงในบทเรียน</p>
+  </div>`;
+}
+$('#play').addEventListener('click',e=>{
+  if(!S||S.phase!=='lab')return;const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.room){S.lab.room=b.dataset.room;AX();save();render();window.scrollTo(0,0);return}
+  if(b.hasAttribute('data-labhome')){S.lab.room=null;save();render();window.scrollTo(0,0);return}
+  if(S.lab.room!=='aux'||AXA)return;const X=AX();
+  const again=sel=>{const n=$(sel);if(n)n.focus({preventScroll:true})};
+  if(b.hasAttribute('data-mzgo')&&X.mz){X.mz.go=true;if(!X.mz.pc){X.mz.pc=[105,170];X.mz.pr=0;X.mz.arm=0}save();renderAux();const s=$('#axstage');if(s)s.scrollIntoView({block:'start',behavior:'smooth'});again('#mzsvg');return}
+  /* เลือกตั้งตรง = มุม 0° เสมอ ถ้าเปลี่ยนจากตั้งตรงไปทิศอื่น ล้างช่องมุมให้วัดใหม่ */
+  if(b.dataset.mzd){const was=X.mz.dir;X.mz.dir=b.dataset.mzd;if(X.mz.dir==='none')X.mz.v='0';else if(was==='none')X.mz.v='';save();renderAux();again(`[data-mzd="${b.dataset.mzd}"]`);return}
+  if(b.hasAttribute('data-mzok')){mzCheck();return}
+  if(b.dataset.st!=null||b.dataset.tr)X.mz=null;
+  if(b.dataset.st!=null){X.st=+b.dataset.st;X.t=null;X.p=null;save();renderAux();again(`[data-st="${X.st}"]`);return}
+  if(b.dataset.tr){X.t=b.dataset.tr;X.p=null;save();renderAux();again(`[data-tr="${X.t}"]`);return}
+  if(b.dataset.pr){X.p=b.dataset.pr;save();renderAux();again('#run');return}
+  if(b.id==='run'){runAux();return}
+  if(b.hasAttribute('data-gofin')){const f=$('#fin');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.xc!=null)chkAux(b.dataset.xc)});
+$('#play').addEventListener('change',e=>{
+  if(!S||S.phase!=='lab'||S.lab.room!=='aux')return;const t=e.target,X=AX();
+  if(t.dataset.xo){const [q,o]=t.dataset.xo.split('|');const a=X.qa[q]=X.qa[q]||{o:null,ev:[]};a.o=+o;save();return}
+  if(t.dataset.xd){const [q,i]=t.dataset.xd.split('|'),k=+i,a=X.qa[q]=X.qa[q]||{o:null,ev:[]};const d=a.dv||[];a.dv=t.checked?[...new Set([...d,k])]:d.filter(x=>x!==k);save();return}
+  if(t.dataset.xe){const [q,id]=t.dataset.xe.split('|'),a=X.qa[q]=X.qa[q]||{o:null,ev:[]};a.ev=t.checked?[...new Set([...a.ev,id])]:a.ev.filter(x=>x!==id);save()}});
+function renderLab(){
+  if(S.lab.room==='aux'){renderAux();return}
+  const ld=labDone();
+  $('#play').innerHTML=`<div class="hud lhud"><div class="wrap hudin"><div class="hcase"><span class="cnum">ห้องทดลองนักสืบ<button class="quit" data-hall>← ห้องโถง</button></span><b class="disp">เลือกห้องทดลอง</b></div><div class="lmeta">ผ่านแล้ว <b>${ld}</b> / ${LABS.length} ห้อง</div></div></div>
+  <div class="wrap lab">
+    <section class="lsheet"><h1>ห้องทดลองนักสืบ</h1><p>พิสูจน์ด้วยตัวเองว่าฮอร์โมนแต่ละตัวทำอะไร ห้องนี้ไม่จับเวลาและไม่มีคะแนน ลองผิดลองถูกได้เต็มที่ ทุกห้องมี 4 ขั้น</p>
+      <ol class="lsteps"><li><b>ทำนาย</b>คิดก่อนว่าผลจะออกมาแบบไหน</li><li><b>ทดลอง</b>เลือกวิธีทำกับพืช แล้วดูผล</li><li><b>สังเกต</b>ผลทุกครั้งลงสมุดแล็บให้เอง</li><li><b>อธิบาย</b>สรุปคำตอบ พร้อมชี้หลักฐานจากสมุดแล็บ</li></ol></section>
+    <div class="rooms">${LABS.map((L,i)=>{const x=H[L.h],ok=S.lab.done[L.h];return `<article class="room ${ok?'ok':''}" style="--c:${x.col}">${pic(L.h)}<div><span class="rn">ห้องที่ ${i+1} · ${x.name}${ok?' <em class="rok">พิสูจน์แล้ว</em>':''}</span><h3>${L.t}</h3><p>${L.d}</p><p class="rq"><b>คำถามที่ต้องไขให้ได้</b>${L.q}</p>${L.h==='aux'?`<button class="btn" data-room="aux">${ok?'เข้าไปดูอีกครั้ง':S.lab.aux&&S.lab.aux.runs?'ทดลองต่อ':'เข้าห้องทดลอง'}</button>`:'<button class="btn" disabled>กำลังเตรียมห้อง เปิดเร็ว ๆ นี้</button>'}</div></article>`}).join('')}</div>
+    <p class="lnote">ผลการทดลองในห้องนี้เป็นข้อมูลจำลองเพื่อการเรียนรู้ แนวโน้มตรงกับการทดลองจริงในบทเรียน และไม่มีผลต่อคะแนนคดี</p>
+  </div>`;
+}
+const BUSY=()=>`<div class="dos paper"><h2>ยังกลับห้องโถงไม่ได้</h2><p>${S.phase==='sp'?'กำลังทำภารกิจพิเศษ':'กำลังสืบสวนคดีนี้'} เวลายังเดินอยู่ ทำ${S.phase==='sp'?'ภารกิจ':'คดี'}นี้ให้เสร็จก่อน แล้วจึงกลับห้องโถงหรือไปห้องทดลองได้</p><p class="vn">ระหว่างนี้กดปุ่ม “แฟ้ม” มุมขวาล่าง เพื่อดูข้อมูลฮอร์โมนทั้ง 5 ได้ตามปกติ</p><div class="qbtn"><button class="btn" data-close>${S.phase==='sp'?'ทำภารกิจต่อ':'สืบสวนต่อ'}</button></div>
+  <details class="gup"><summary>ต้องการยกเลิก แล้วเริ่มสำนักงานคดีใหม่ทั้งหมด</summary><p>คะแนน เวลา และชิ้นส่วนลับของทุกคดีในรอบนี้จะหายไป ผลในห้องทดลองยังอยู่ครบ</p><button class="btn danger" id="crst">ลบผลคดีทั้งหมด แล้วเริ่มใหม่</button></details></div>`;
+const CRST=()=>`<div class="dos paper"><h2>เริ่มสำนักงานคดีใหม่?</h2><p>คะแนน เวลา และชิ้นส่วนลับของทุกคดีในรอบนี้จะหายไป และต้องเริ่มที่คดีที่ 1 ใหม่ ส่วนผลในห้องทดลองยังอยู่ครบ</p><div class="qbtn"><button class="btn" data-close>ยกเลิก</button><button class="btn danger" id="crst">ลบผลคดี แล้วเริ่มใหม่</button></div></div>`;
+const BYE=()=>`<div class="dos paper"><h2>เปลี่ยนผู้เล่น?</h2><p>ข้อมูลทั้งหมดของ “${esc(S.name)}” ในเครื่องนี้จะหายไป ทั้งผลคดีและผลห้องทดลอง แล้วกลับไปหน้าลงทะเบียน</p><p class="vn">ถ้ายังไม่ได้ส่งรายงานให้ครู ให้แคปหน้าจอรายงานไว้ก่อน</p><div class="qbtn"><button class="btn" data-close>ยกเลิก</button><button class="btn danger" id="quitok">ลบข้อมูล แล้วเปลี่ยนผู้เล่น</button></div></div>`;
+const useCode=rd=>{S.order=rd.order;S.var=rd.var;S.mv=rd.mv;S.short=rd.short;S.code=rd.code;if(rd.same)S.seed=rd.P};
+const bumpTry=()=>{let A={};try{A=JSON.parse(localStorage.getItem('phyto-attempts')||'{}')}catch(er){}const ak=S.name.trim().toLowerCase()+'|'+(S.code||'');const r=A[ak]||{n:0,first:Date.now()};r.n++;A[ak]=r;try{localStorage.setItem('phyto-attempts',JSON.stringify(A))}catch(er){}S.attempt=r.n;S.firstAt=r.first};
+/* เริ่มปีกคดีใหม่: เก็บชื่อผู้เล่น รหัสห้อง และผลห้องทดลองไว้ ที่เหลือสุ่มใหม่ */
+function resetCases(){
+  const o=S,rd=o.code?decCode(o.code):null;S=fresh();
+  ['mode','name','cls','no','members','lab'].forEach(f=>{if(o[f]!==undefined)S[f]=o[f]});
+  if(rd)useCode(rd);bumpTry();buildCases();S.idx=0;S.q=CASES.map((_,i)=>i);S.cw='case';S.phase='hall';save();
 }
 
 let MEM=[{n:'',no:''},{n:'',no:''},{n:'',no:''}];
@@ -1302,9 +1994,8 @@ $('#startForm').addEventListener('submit',e=>{
     if(!nm){$('#err').textContent='กรอกชื่อ–สกุลก่อนรับคดี';$('#nm').focus();return}
     S=fresh();S.mode='solo';S.name=nm;S.cls=$('#cl').value.trim();S.no=$('#no').value.trim();
   }
-  {let A={};try{A=JSON.parse(localStorage.getItem('phyto-attempts')||'{}')}catch(er){}const ak=S.name.trim().toLowerCase()+'|'+(rd?rd.code:'');const r=A[ak]||{n:0,first:Date.now()};r.n++;A[ak]=r;try{localStorage.setItem('phyto-attempts',JSON.stringify(A))}catch(er){}S.attempt=r.n;S.firstAt=r.first}
-  if(rd){S.order=rd.order;S.var=rd.var;S.mv=rd.mv;S.short=rd.short;S.code=rd.code;if(rd.same)S.seed=rd.P}
-  buildCases();S.phase='case';S.idx=0;S.q=CASES.map((_,i)=>i);save();render();window.scrollTo(0,0);
+  if(rd)useCode(rd);bumpTry();
+  buildCases();S.phase='hall';S.cw='case';S.idx=0;S.q=CASES.map((_,i)=>i);save();render();window.scrollTo(0,0);
 });
 $('#intro').addEventListener('click',e=>{const b=e.target.closest('[data-dos]');if(b)openDos(b.dataset.dos)});
 
@@ -1475,7 +2166,7 @@ function renderPick(){
   <div class="envs">${SIX.map(k=>{const ok=fragFull(k);return `<div class="env ${ok?'':'torn'}"><b>${k+1}</b><span>${fragSrc(k)}</span><em>${ok?'สมบูรณ์':'ฉีกขาด'}</em></div>`}).join('')}</div></section>
   <section class="paper pick"><h2>เลือกภารกิจพิเศษ 1 ภารกิจ</h2><p>โบนัสสูงสุด 10 คะแนน (คะแนนคดี 90 + โบนัส 10 = 100) · ทำเสร็จภายใน 7 นาทีได้เต็ม เกินหักนาทีละ 1 คะแนน · ตอบผิดหรือซ่อมผิด หักครั้งละ 1 คะแนน</p>
   <div class="mis">${SPM.map((M,i)=>`<div class="mc"><span class="mnum">ภารกิจพิเศษ ${i+1}</span><h3>${M.title}</h3><p>${M.short}</p><p class="sk">${M.skill}</p><button class="btn big" data-spstart="${i}">เริ่มภารกิจ ${i+1}</button></div>`).join('')}</div>
-  <p class="skip"><button class="btn sec" id="spskip">ข้ามภารกิจพิเศษ ไปดูรายงาน</button> <button class="btn sec" data-quit>ออกจากภารกิจ กลับหน้าแรก</button></p></section></div>`;
+  <p class="skip"><button class="btn sec" id="spskip">ข้ามภารกิจพิเศษ ไปดูรายงาน</button> <button class="btn sec" data-hall>กลับห้องโถง</button></p></section></div>`;
 }
 
 function fragHTML(k){
@@ -1526,7 +2217,7 @@ function renderSp(){
   /* ภารกิจที่มีหลักฐานรายเหตุการณ์: ขั้นที่ไม่ได้ใช้ชิ้นส่วนลับ ให้ชิ้นส่วนลับไปอยู่ใต้ขั้นนั้น ช่องตอบจะได้อยู่ใกล้ด้านบน */
   const fragsBelow=!!M.ev&&!(cur.need&&cur.need.length);
   const fragsHTML=`<section class="paper frags"><div class="sechead"><h3>ชิ้นส่วนลับที่สะสมมา</h3><span>ใช้ได้ ${SIX.filter(k=>fragOK(k)).length} จาก 6 ชิ้น</span></div><p class="fintro">${M.fintro}</p><div class="fgrid">${SIX.map(k=>fragHTML(k)).join('')}</div></section>`;
-  $('#play').innerHTML=`<div class="hud"><div class="wrap hudin"><div class="hcase"><span class="cnum">ภารกิจพิเศษ ${sp.m+1}<button class="quit" data-quit>ออกจากภารกิจ</button></span><b class="disp">${M.title}</b></div><div class="hstat"><div class="clock" id="clock"><span>เวลา</span><b id="tm">0:00</b></div><div class="meter"><span class="ml">โบนัส <b id="pt">10</b> / 10</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div></div></div>
+  $('#play').innerHTML=`<div class="hud"><div class="wrap hudin"><div class="hcase"><span class="cnum">ภารกิจพิเศษ ${sp.m+1}<button class="quit" data-hall>← ห้องโถง</button></span><b class="disp">${M.title}</b></div><div class="hstat"><div class="clock" id="clock"><span>เวลา</span><b id="tm">0:00</b></div><div class="meter"><span class="ml">โบนัส <b id="pt">10</b> / 10</span><i><em id="bar"></em></i><span class="gl" id="gl"></span></div></div></div></div>
   <div class="wrap spw"><div class="col">
     ${M.scene?`<figure class="scene paper">${M.scene}<figcaption>เรือนเพาะชำของโรงเรียน</figcaption></figure>`:''}
     <article class="paper sheet"><h2>${M.title}</h2><div class="mission">${TGT}<div><span class="mt">ภารกิจพิเศษ</span><span class="mm">${M.mission}</span></div></div><p>${M.story}</p></article>
@@ -1602,8 +2293,16 @@ OV.addEventListener('click',e=>{
   if(e.target.closest('#spfin')){cov();S.phase='final';S.done=Date.now();save();render();window.scrollTo(0,0)}
 });
 
-document.addEventListener('click',e=>{if(e.target.closest('[data-quit]'))ov(`<div class="dos paper"><h2>ออกจากภารกิจ?</h2><p>เกมจะกลับไปหน้าแรกเพื่อเริ่มต้นใหม่ ความคืบหน้า คะแนน และชิ้นส่วนลับทั้งหมดของรอบนี้จะหายไป และต้องเริ่มที่คดีที่ 1 ใหม่</p><div class="qbtn"><button class="btn" data-close>เล่นต่อ</button><button class="btn danger" id="quitok">ออกและเริ่มใหม่</button></div></div>`,true)});
-OV.addEventListener('click',e=>{if(e.target.closest('#quitok')){try{localStorage.removeItem(KEY)}catch(er){}S=fresh();cov();render();window.scrollTo(0,0)}});
+/* ปุ่มนำทางระหว่างห้องโถง ห้องทดลอง และสำนักงานคดี (ระหว่างที่เวลาคดีเดิน ห้ามออกจากปีกคดี กันเวลารั่ว) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hall],[data-go],[data-crst],[data-bye]');if(!b||!S)return;
+  if(b.hasAttribute('data-hall')){if(busy())ov(BUSY(),true);else goHall();return}
+  if(b.dataset.go==='lab'){S.phase='lab';save();render();window.scrollTo(0,0);return}
+  if(b.dataset.go==='case'){let p=S.cw||'case';if(p==='case'&&!S.q.length)p='pick';S.phase=p;save();render();window.scrollTo(0,0);return}
+  if(b.hasAttribute('data-crst')){ov(CRST(),true);return}
+  if(b.hasAttribute('data-bye'))ov(BYE(),true)});
+OV.addEventListener('click',e=>{
+  if(e.target.closest('#crst')){resetCases();cov();render();window.scrollTo(0,0);return}
+  if(e.target.closest('#quitok')){try{localStorage.removeItem(KEY)}catch(er){}S=fresh();cov();render();window.scrollTo(0,0)}});
 const CA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const PERM5=(()=>{const out=[],rec=(a,r)=>{if(!r.length){out.push(a);return}r.forEach((x,i)=>rec([...a,x],r.filter((_,j)=>j!==i)))};rec([],[0,1,2,3,4]);return out})();
 const encCode=(v,oi,fl,mvi)=>{const base=v+64*oi+7680*(fl?1:0),P=mvi?base+15360*mvi:base,len=mvi?5:4;let n=P*64+((P*37+11)%64),s='';for(let i=0;i<len;i++){s=CA[n%32]+s;n=Math.floor(n/32)}return s};
